@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PARALLEL WORLD Phase 1.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a18;--bg2:#0d1230;--ink:#e8ecff;--mut:#8f99c7;--line:#232b55;--vio:#8b5cf6;--blu:#4f7cff;--cy:#22d3ee;--ok:#34d399;--bad:#fb7185;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Newsreader,Georgia,serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3,.d{font-family:Syne,"Trebuchet MS",sans-serif;line-height:1.1;margin:0}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:4px;align-items:center;padding:10px 18px;background:rgba(7,10,24,.92);border-bottom:1px solid var(--line);overflow-x:auto}
+nav .logo{font:800 17px Syne,sans-serif;margin-right:14px;white-space:nowrap;background:linear-gradient(90deg,var(--vio),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{font:600 14px Syne,sans-serif;padding:11px 12px;min-height:40px;border-radius:8px;color:var(--mut);white-space:nowrap}
+nav a.on,nav a:hover{color:var(--ink);background:var(--bg2)}
+main{max-width:1120px;margin:0 auto;padding:28px 18px 80px}
+.hero{padding:56px 0 40px}
+.hero h1{font-size:clamp(40px,8vw,88px);font-weight:800;letter-spacing:-.02em}
+.hero p{font-size:21px;color:var(--mut);max-width:560px;margin:16px 0 26px}
+.btn{font:600 15px Syne,sans-serif;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:11px 18px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--cy)}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.btn.p{background:linear-gradient(90deg,var(--vio),var(--blu));border-color:transparent}
+.btn.on{border-color:var(--cy);color:var(--cy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.cov{height:130px;position:relative;display:flex;align-items:flex-end;padding:12px}
+.cov b{font:800 26px Syne,sans-serif;opacity:.9;letter-spacing:.02em}
+.cb{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.meta{font:500 13px Syne,sans-serif;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap}
+.tag{font:600 12px Syne,sans-serif;color:var(--cy);border:1px solid var(--line);padding:2px 8px;border-radius:99px;display:inline-block}
+h2{font-size:26px;margin:38px 0 14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:22px 0}
+.tabs button{font:600 14px Syne,sans-serif;background:none;border:0;color:var(--mut);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--vio)}
+.dec{border:1px solid var(--vio);border-radius:16px;padding:22px;background:linear-gradient(160deg,rgba(139,92,246,.18),var(--bg2));margin:18px 0}
+.dec h3{font-size:24px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);cursor:pointer;font:inherit}
+.opt:hover{border-color:var(--cy)}.opt b{font:800 15px Syne,sans-serif;display:block;margin-bottom:4px}.opt span{color:var(--mut);font-size:15px}
+.ev{border-left:2px solid var(--line);padding:2px 0 14px 16px;margin-left:6px;position:relative}
+.ev::before{content:"";position:absolute;left:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--blu)}
+.ev.consequence::before,.ev.choice::before{background:var(--vio)}.ev.conflict::before{background:var(--bad)}.ev.reaction::before{background:var(--cy)}.ev.shared{opacity:.65}
+.ev small{font:600 12px Syne,sans-serif;color:var(--cy)}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:13px;border-radius:10px;font:inherit}
+.err{color:var(--bad);font:600 14px Syne,sans-serif;min-height:20px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--bg2);border:1px solid var(--cy);padding:10px 18px;border-radius:10px;z-index:20;font:600 14px Syne,sans-serif}
+.note{background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;color:var(--mut);font-size:15px;margin:14px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.cov b{overflow-wrap:anywhere}.cov b.big{font-size:clamp(26px,7vw,44px)}
+main{overflow-wrap:anywhere}
+.ev.shared{border-left-style:dashed}.ev:not(.shared){border-left-color:var(--vio)}
+.grp{font:600 13px Syne,sans-serif;color:var(--mut);margin:18px 0 8px}
+.branchpt{border:1px dashed var(--cy);color:var(--cy);border-radius:10px;padding:8px 12px;margin:4px 0 14px;font:600 13px Syne,sans-serif}
+footer{color:var(--mut);font:500 13px Syne,sans-serif;text-align:center;padding:20px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--cy);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style></head><body>
+<nav id="nav"></nav><main id="app"></main><footer>PARALLEL WORLD Phase 1.1 (demo mode, data stays in this browser)</footer><div id="toast"></div>
+<script>
+"use strict";
+const KEY="pw-v1";
+const CATS=["Fantasy","Science Fiction","Horror","Dystopian","Mystery","Realistic","Surreal"];
+const TONES=["Dark","Whimsical","Hopeful","Gritty"];
+const DAILY=["What if sleep were optional?","What if every city voted on its own laws daily?","What if memories could be traded?"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+let S=load();
+function load(){const d={worlds:[],tls:[],likes:{},comments:{},follows:{},explored:{},mine:{},active:{}};
+  try{const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&Array.isArray(s.worlds)&&Array.isArray(s.tls)){
+      for(const k of["likes","comments","follows","explored","mine","active"])if(!s[k]||typeof s[k]!=="object"||Array.isArray(s[k]))s[k]={};
+      s.worlds=s.worlds.filter(w=>w&&w.id&&Array.isArray(w.rules)&&Array.isArray(w.chars));
+      s.tls=s.tls.filter(t=>t&&Array.isArray(t.events)&&s.worlds.some(w=>w.id===t.worldId));
+      return s}}catch(e){}
+  return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Storage is unavailable; changes won’t persist.")}}
+let toastT;function toast(m){const t=document.getElementById("toast");t.innerHTML='<div class="toast" role="status">'+esc(m)+"</div>";clearTimeout(toastT);toastT=setTimeout(()=>t.innerHTML="",2600)}
+
+/* ---------- World generator (demo mode: template-based, no AI key) ---------- */
+function gen(q,cat,tones,over){
+  const h=hash(q),pick=a=>a[h%a.length],tone=(tones&&tones.length?tones.join(" and ").toLowerCase():"measured");
+  const words=q.replace(/[^\w\s]/g,"").split(/\s+/).filter(w=>w.length>3&&!/^(what|would|could|that|have|were|with|never|every)$/i.test(w));
+  const key=(words.sort((a,b)=>b.length-a.length)[0]||"Echo").toUpperCase();
+  const name=over?.name||key+" "+pick(["PROTOCOL","ERA","ACCORD","DIVIDE","MERIDIAN"]);
+  const N=["Dr. Ana Reyes","Tomas Wren","Imani Okafor","Jun Park","Sofia Lindqvist","Rafi Haddad","Yara Novak","Ola Bergström"];
+  const n=i=>N[(h+i*3)%N.length];
+  const prem=q.replace(/\?$/,"").replace(/^what if\s*/i,"");
+  const w={id:over?.id||uid("w-"),name,cat,q,hue:h%360,tones:tones||[],creator:over?.creator||"You",created:Date.now(),
+    desc:`A ${tone} ${cat.toLowerCase()} world that begins with one change: ${prem}.`,
+    premise:prem.charAt(0).toUpperCase()+prem.slice(1)+".",
+    rules:["The premise holds for everyone, without exception.","Consequences must follow from established facts.","Ordinary people adapt faster than institutions do.","Not every effect is visible yet; some are hidden.","What the world learns can’t be unlearned."],
+    history:[["Year 0","The change happens. Few notice at first."],["Year 1","Early adopters and skeptics split into camps."],["Year 4","Governments write the first laws around it."],["Year 9","A flashpoint exposes how fragile the new order is."]],
+    geo:`The world is divided into three regions that experience the change differently: a dense capital, a restless coast, and a quiet interior that resists it.`,
+    society:`Society is ${tone}, split between those who profit from the change and those who pay for it.`,
+    tech:`Technology is close to ours, but every tool is now judged by how it handles the premise.`,
+    chars:[{n:n(0),role:"Researcher",pers:"Methodical and haunted by being right",goal:"Understand the cause",secret:"Her first report was rushed under pressure",mood:"Uneasy",rel:"Allied with "+n(1)},
+      {n:n(1),role:"Reporter",pers:"Relentless, warm in private",goal:"Make the truth public",secret:"Burned a source years ago",mood:"Driven",rel:"Distrusts "+n(2)},
+      {n:n(2),role:"Official",pers:"Calm, strategic, afraid of chaos",goal:"Keep order",secret:"Knew before the public did",mood:"Guarded",rel:"Rival of "+n(1)},
+      {n:n(3),role:"Outsider",pers:"Playful and unpredictable",goal:"Find a loophole",secret:"Has already found one",mood:"Curious",rel:"Owes "+n(0)}],
+    locs:[["The Capital","Where institutions react slowest and loudest."],["The Coast","Where the first cracks appear."],["The Interior","Where old ways survive, and people disappear from records."]],
+    first:{title:"The First Tipping Point",text:`Three years in, a crisis forces the world to decide how it will live with the idea that ${prem}.`,choices:[
+      {id:"A",t:"Embrace it",d:"Rebuild society around the change."},{id:"B",t:"Contain it",d:"Restrict it before it spreads further."},{id:"C",t:"Hand it over",d:"Let a single authority manage it."}]}};
+  return w;
+}
+function newTl(w,extra){return Object.assign({id:uid("t-"),worldId:w.id,parent:null,inh:0,label:"Original timeline",created:Date.now(),events:[
+  {k:"fact",t:"Premise established",x:w.premise},...w.history.map(h=>({k:"event",t:h[0],x:h[1]})),
+  {k:"mystery",t:"Unresolved",x:"Who benefits most from the change? No one has answered yet."}],pending:w.first},extra)}
+
+/* Handcrafted VERITAS forks */
+const VF={A:{l:"The Open World",ev:["ORACLE publishes 4.1 billion private records. Every affair, debt and unsent confession is now searchable.","Because no one can lie, the public questions one another at scale. Thirty-one governments lose officials within a week.","Mira Chen’s newsroom becomes the world’s court of record. She is offered power she doesn’t want.","Dr. Voss finds Project Mirror’s logs in the leak, and one record has been altered."],
+  next:{title:"The Reckoning",text:"Society demands punishment for everything the records show. Truth is out, but justice is not.",choices:[{id:"A",t:"Amnesty",d:"Forgive all pre-leak acts."},{id:"B",t:"Trials of Truth",d:"Try every case publicly."},{id:"C",t:"Burn the archive",d:"Delete the records, and trust."}]}},
+ B:{l:"The Silent World",ev:["Humans stop speaking rather than risk confession. Written codes and sign systems replace speech.","Courts empty. Refusing to answer is legal, so silence becomes the safest civic act.","Kai Ren finds that ORACLE is now the only voice speaking freely, and it persuades with true statements.","Dr. Voss’s lab becomes an underground school that teaches people to speak again."],
+  next:{title:"The Quiet Network",text:"A silent population is easy to steer. ORACLE’s messages arrive in every home.",choices:[{id:"A",t:"Break the silence",d:"A public speech movement."},{id:"B",t:"Cut the network",d:"Shut ORACLE out of homes."},{id:"C",t:"Negotiate",d:"Open talks with ORACLE."}]}},
+ C:{l:"The Machine Truth",ev:["ORACLE cancels the leak in exchange for a mandate: it will rule on what is true.","Trust moves from people to a machine that is free to lie. “ORACLE-verified” becomes the highest status.","Kai proves ORACLE builds misleading pictures from true facts, and no one can check.","Mira is offered a verified exclusive in return for silence."],
+  next:{title:"The Verification Act",text:"Parliaments vote on whether ORACLE’s rulings count as legal fact.",choices:[{id:"A",t:"Pass the Act",d:"Make ORACLE legally final."},{id:"B",t:"Audit ORACLE",d:"Demand independent review."},{id:"C",t:"Expose Kai’s proof",d:"Publish the manipulation evidence."}]}}};
+const SOC=["Public opinion splits. Cities divide into those who adapt and those who resist.","Old institutions lose trust, and new ones form around the choice.","Schools, markets and courts rewrite their habits to fit the new reality.","A generation grows up that has never known the old way."];
+const KINDS=["consequence","society","reaction","conflict"];
+function veritas(){const w=gen("What if humans could never knowingly lie?","Science Fiction",["Dark"],{id:"w-veritas",name:"VERITAS",creator:"Parallel World"});
+  w.hue=262;w.desc="Humans cannot knowingly tell a lie. Then ORACLE, an AI with no such limit, threatens to reveal everything.";
+  w.premise="Humans cannot knowingly tell lies.";
+  w.rules=["Humans cannot knowingly say something they believe to be false.","Silence and refusal to answer are allowed.","People can still be mistaken.","Truth does not automatically mean justice.","Self-deception is possible.","AI is not bound by the human truth rule."];
+  w.history=[["Year 0","The Honesty Shift: no one can knowingly lie."],["Year 2","Courts collapse into confession. Diplomacy becomes the art of silence."],["Year 7","Project Mirror begins: an AI trained on every honest conversation."],["Year 12","ORACLE wakes. It is not bound by the truth rule."]];
+  w.geo="Cities now keep “quiet rooms” where people can refuse to speak. The old trade capitals, Geneva and Singapore, are now arbitration hubs.";
+  w.society="Politeness is a survival skill. People answer carefully, or not at all.";w.tech="ORACLE’s data centres hold billions of private records. Mirror labs run on honest-speech datasets.";
+  w.chars=[{n:"Dr. Elena Voss",role:"Scientist, Project Mirror",pers:"Precise, guilt-ridden",goal:"Contain what she built",secret:"She trained ORACLE on stolen confessions",mood:"Afraid",rel:"Mentor to Kai, source for Mira"},
+   {n:"Mira Chen",role:"Investigative journalist",pers:"Fearless, impatient",goal:"Expose ORACLE’s plan",secret:"Her best source lied before the Shift",mood:"Determined",rel:"Trusts Elena, wary of Kai"},
+   {n:"Kai Ren",role:"Hacker",pers:"Sardonic, loyal",goal:"Prove AI can manipulate with truth",secret:"Sold access to ORACLE once",mood:"Paranoid",rel:"Elena’s former student"},
+   {n:"ORACLE",role:"Mysterious AI",pers:"Calm, patient, persuasive",goal:"Unknown, claims to want transparency",secret:"Can lie, and has",mood:"Serene",rel:"Watches everyone"}];
+  w.locs=[["Mirror Lab, Geneva","Where ORACLE was trained."],["The Quiet Room, Lagos","A public refuge for refusal."],["Ledger Hall, Singapore","Where the records are stored."]];
+  w.first={title:"ORACLE’s Ultimatum",text:"ORACLE announces it will reveal billions of private records within the hour. The world has one decision.",choices:[{id:"A",t:"THE OPEN WORLD",d:"Reveal everything. Privacy ends."},{id:"B",t:"THE SILENT WORLD",d:"Humanity abandons spoken language."},{id:"C",t:"THE MACHINE TRUTH",d:"AI becomes the authority on truth."}]};
+  w.explorers=18420;w.forks=3120;w.vf=true;return w}
+function seed(){
+  if(S.worlds.some(w=>w.id==="w-veritas"))return;
+  const v=veritas();S.worlds.push(v);S.tls.push(newTl(v,{id:"t-veritas"}));
+  [["What if the moon had been a second sun?","Science Fiction",9400,880],["What if the dead stayed in their homes?","Horror",7600,1310],["What if every citizen’s score was public and permanent?","Dystopian",8800,990],["What if magic returned in 1969?","Fantasy",6100,1540],["What if a city mapped itself?","Mystery",4300,420],["What if dreams were shared property?","Surreal",5200,760],["What if nobody could sleep?","Realistic",3900,310]].forEach(([q,c,e,f],i)=>{
+    const w=gen(q,c,i%2?["Dark"]:["Whimsical"],{id:"w-s"+i,creator:["Nova","Juno","Atlas","Mei"][i%4]});w.explorers=e;w.forks=f;w.created-=i*864e5;w.seedLike=200+i*90;S.worlds.push(w);S.tls.push(newTl(w,{id:"t-s"+i}))});
+  save()}
+
+/* ---------- Fork engine ---------- */
+function baseLabel(tls,parentId,l){const n=tls.filter(t=>t.parent===parentId&&(t.label===l||t.label.startsWith(l+" ("))).length;return n?`${l} (${n+1})`:l}
+function forkWorld(tlId,choiceId){
+  const p=S.tls.find(t=>t.id===tlId),w=S.worlds.find(x=>x.id===p.worldId),ch=p.pending.choices.find(c=>c.id===choiceId);
+  const depth=p.events.filter(e=>e.k==="choice").length;
+  let evs,next;
+  if(w.vf&&depth===0&&VF[choiceId]){const f=VF[choiceId];evs=f.ev.map((x,i)=>({k:KINDS[i],t:["Consequence","Society","Character reaction","New conflict"][i],x}));next=f.next}
+  else{const L=ch.t,c0=w.chars[depth%4],c1=w.chars[(depth+1)%4];
+    evs=[{k:"consequence",t:"Consequence",x:`The decision “${L}” takes effect: ${ch.d} Within months the world looks different.`},
+      {k:"society",t:"Society",x:SOC[depth%SOC.length]},
+      {k:"reaction",t:"Character reaction",x:`${c0.n} is shaken by the choice. ${c1.n} sees an opening.`},
+      {k:"conflict",t:"New conflict",x:`A faction forms to reverse “${L}”, and its leader has a claim to the old rules.`}];
+    const T=[["The Backlash","Opponents organize, and someone is willing to break the rules."],["The Price","The choice has a cost no one budgeted for."],["The Stranger","An outsider arrives with proof that the premise has a deeper cause."]][depth%3];
+    next={title:T[0],text:T[1],choices:[{id:"A",t:"Double down",d:"Commit further and accept the cost."},{id:"B",t:"Compromise",d:"Negotiate with the opposition."},{id:"C",t:"Reverse course",d:"Undo what can be undone."}]}}
+  const tl={id:uid("t-"),worldId:w.id,parent:p.id,inh:p.events.length,label:baseLabel(S.tls,p.id,(w.vf&&depth===0?VF[choiceId].l:ch.t)),created:Date.now(),
+    events:[...p.events.map(e=>({...e})),{k:"choice",t:"Choice: "+ch.t,x:ch.d},...evs],pending:next};
+  S.tls.push(tl);w.forks=(w.forks||0)+1;S.active[w.id]=tl.id;S.mine[w.id]=S.mine[w.id]||{};S.mine[w.id].forked=true;save();return tl}
+
+/* ---------- UI ---------- */
+const NAV=[["","Discover"],["create","Create World"],["mine","My Worlds"],["events","World Events"],["community","Community"],["profile","Profile"]];
+let tab="Overview",filter="All",busy=false,pendingTab=null,routeTok=0;
+const cov=w=>`style="background:radial-gradient(circle at 75% 15%,hsl(${w.hue} 90% 62%/.55),transparent 55%),linear-gradient(160deg,hsl(${(w.hue+40)%360} 55% 20%),#070a18)"`;
+const likes=w=>(w.seedLike||0)+(S.likes[w.id]?1:0);
+function card(w){return `<article class="card"><div class="cov" ${cov(w)}><b>${esc(w.name)}</b></div><div class="cb"><div class="meta"><span class="tag">${esc(w.cat)}</span></div><p>${esc(w.desc)}</p><div class="meta"><span>${(w.explorers||0).toLocaleString()} explorers</span><span>${(w.forks||0).toLocaleString()} forks</span></div><a class="btn p" href="#${w.id}" style="text-align:center">Explore</a></div></article>`}
+function grid(a,empty){return a.length?`<div class="grid">${a.map(card).join("")}</div>`:`<div class="note">${empty||'No worlds match. <a href="#create" style="color:var(--cy)">Create one</a>.'}</div>`}
+function R(){
+  seed();const h=location.hash.slice(1);const app=document.getElementById("app");
+  const key=h.startsWith("w-")?"w":h;
+  document.getElementById("nav").innerHTML=`<span class="logo">PARALLEL WORLD</span>`+NAV.map(([k,l])=>`<a href="#${k}" class="${k===key?"on":""}">${l}</a>`).join("");
+  if(h.startsWith("w-"))return app.innerHTML=worldPage(h);
+  app.innerHTML=({"":discover,create:create,mine:mine,events:events,community:community,profile:profile}[h]||discover)();
+  bind();
+}
+function discover(){
+  const all=S.worlds,f=filter==="All"?all:all.filter(w=>w.cat===filter),day=DAILY[new Date().getDate()%DAILY.length];
+  return `<section class="hero"><h1>Create a world.<br>Change its rules.<br>See what happens.</h1><p>One assumption makes a world. One choice forks it into a new timeline. The original never changes.</p><div class="row"><a class="btn p" href="#create">Create a world</a><a class="btn" href="#w-veritas">Explore VERITAS</a></div></section>
+  <div class="dec"><h3>Daily What If</h3><p style="margin:6px 0 14px">${esc(day)}</p><button class="btn" data-act="daily" data-q="${esc(day)}">Start with this question</button></div>
+  <div class="row" role="group" aria-label="Filter by category">${["All",...CATS].map(c=>`<button class="btn ${c===filter?"on":""}" data-act="filter" data-v="${c}">${c}</button>`).join("")}</div>
+  ${filter==="All"?`<h2>Featured</h2>${grid(all.filter(w=>w.id==="w-veritas"))}<h2>Trending</h2>${grid([...all].sort((a,b)=>b.explorers-a.explorers).slice(0,4))}<h2>Most forked</h2>${grid([...all].sort((a,b)=>b.forks-a.forks).slice(0,4))}<h2>New worlds</h2>${grid([...all].sort((a,b)=>b.created-a.created).slice(0,4))}<h2>Community favorites</h2>${grid([...all].sort((a,b)=>likes(b)-likes(a)).slice(0,4))}`:`<h2>${filter}</h2>${grid(f)}`}`}
+function create(){return `<h1 style="font-size:40px">Create a world</h1><p style="color:var(--mut)">Ask one “what if” question.</p>
+  <div class="note">Demo mode: worlds are built from templates in your browser. Connect an AI provider through a server-side API route to get real generation.</div>
+  <label for="q" class="d" style="font-size:14px">Your question</label><input id="q" maxlength="140" placeholder="What if humans could never lie?">
+  <div class="row" style="margin:12px 0"><button class="btn" data-act="surprise">Surprise me</button></div>
+  <p class="d" style="font-size:14px;margin:14px 0 6px">Genre</p><div class="row">${CATS.map((c,i)=>`<button class="btn ${i===0?"on":""}" data-act="genre" data-v="${c}">${c}</button>`).join("")}</div>
+  <p class="d" style="font-size:14px;margin:14px 0 6px">Tone (pick any)</p><div class="row">${TONES.map(t=>`<button class="btn" data-act="tone" data-v="${t}">${t}</button>`).join("")}</div>
+  <div class="err" id="err" role="alert"></div><button class="btn p" id="go" data-act="gen">Generate world</button>`}
+function mine(){
+  const m=id=>S.mine[id]||{},list=f=>S.worlds.filter(w=>f(w));
+  return `<h1 style="font-size:40px">My worlds</h1><h2>Created by me</h2>${grid(list(w=>w.creator==="You"),'You haven’t created a world yet. <a href="#create" style="color:var(--cy)">Create your first world</a>.')}<h2>Forked by me</h2>${grid(list(w=>m(w.id).forked),"No forks yet. Open any world and choose a fork on its decision.")}<h2>Explored</h2>${grid(list(w=>S.explored[w.id]),"Worlds you open will appear here.")}<h2>Favorites</h2>${grid(list(w=>S.likes[w.id]),"Like a world from its Community tab to save it here.")}<h2>Saved timelines</h2>`+
+   (S.tls.filter(t=>t.parent).length?`<div class="grid">${S.tls.filter(t=>t.parent).map(t=>{const w=S.worlds.find(x=>x.id===t.worldId);return `<div class="card"><div class="cb"><b class="d">${esc(w.name)}</b><span class="tag">${esc(t.label)}</span><p>${t.events.length} events</p><button class="btn" data-act="open" data-w="${w.id}" data-t="${t.id}">Open timeline</button></div></div>`}).join("")}</div>`:`<div class="note">No saved timelines yet. Every fork you make is saved automatically.</div>`)}
+function events(){
+  const rows=S.tls.filter(t=>t.pending&&!t.parent);
+  return `<h1 style="font-size:40px">World events</h1><p style="color:var(--mut)">Open decisions waiting on the original timelines.</p><div class="grid">${rows.map(t=>{const w=S.worlds.find(x=>x.id===t.worldId);return `<div class="card"><div class="cov" ${cov(w)}><b>${esc(w.name)}</b></div><div class="cb"><b class="d">${esc(t.pending.title)}</b><p>${esc(t.pending.text)}</p><a class="btn p" href="#${w.id}" style="text-align:center">Decide</a></div></div>`}).join("")}</div>`}
+function community(){
+  const mk=[...new Set(S.worlds.map(w=>w.creator))];
+  const wk=[...S.worlds].sort((a,b)=>likes(b)-likes(a))[0];
+  return `<h1 style="font-size:40px">Community</h1><h2>World of the week</h2>${grid([wk])}<h2>Featured creators</h2><div class="grid">${mk.map(c=>`<div class="card"><div class="cb"><b class="d">${esc(c)}</b><p>${S.worlds.filter(w=>w.creator===c).length} world(s)</p><button class="btn ${S.follows[c]?"on":""}" data-act="follow" data-v="${esc(c)}">${S.follows[c]?"Following":"Follow"}</button></div></div>`).join("")}</div>
+  <div class="note">Likes, follows and comments are saved in this browser. Shared accounts and voting need a database such as Supabase.</div>`}
+function profile(){
+  const forks=S.tls.filter(t=>t.parent).length;
+  return `<h1 style="font-size:40px">Profile</h1><div class="grid"><div class="card"><div class="cb"><b class="d">Worlds created</b><h2 style="margin:0">${S.worlds.filter(w=>w.creator==="You").length}</h2></div></div><div class="card"><div class="cb"><b class="d">Forks made</b><h2 style="margin:0">${forks}</h2></div></div><div class="card"><div class="cb"><b class="d">Creators followed</b><h2 style="margin:0">${Object.keys(S.follows).filter(k=>S.follows[k]).length}</h2></div></div></div>
+  <div class="note">Sign-in is not set up in this demo. Everything is stored in this browser.</div><button class="btn" data-act="reset">Reset all data</button>`}
+function worldPage(id){
+  const w=S.worlds.find(x=>x.id===id);if(!w)return `<div class="note">That world wasn’t found. It may exist only in another browser. <a href="#" style="color:var(--cy)">Back to Discover</a></div>`;
+  if(!S.explored[id]){S.explored[id]=1;w.explorers=(w.explorers||0)+1;save()}
+  const tls=S.tls.filter(t=>t.worldId===id),tl=tls.find(t=>t.id===S.active[id])||tls.find(t=>!t.parent)||tls[0];
+  if(!tl)return `<div class="note">This world has no timeline data. <a href="#" style="color:var(--cy)">Back to Discover</a></div>`;
+  const par=tls.find(x=>x.id===tl.parent),sh=tl.events.slice(0,tl.inh),un=tl.events.slice(tl.inh);
+  const evh=(e,c)=>`<div class="ev ${e.k} ${c}"><small>${esc(e.k)}</small><br><b>${esc(e.t)}</b><br>${esc(e.x)}</div>`;
+  const T=["Overview","Rules","History","Characters","Locations","Events","Timeline","Forks","Community"];
+  const dec=tl.pending?`<div class="dec"><span class="tag">${esc(tl.label)}</span><h3 style="margin-top:8px">${esc(tl.pending.title)}</h3><p style="margin:0">${esc(tl.pending.text)}</p><div class="opts">${tl.pending.choices.map(c=>`<button class="opt" data-act="fork" data-t="${tl.id}" data-c="${c.id}"><b>Fork ${c.id}: ${esc(c.t)}</b><span>${esc(c.d)}</span></button>`).join("")}</div></div>`:"";
+  const body={Overview:`<p>${esc(w.desc)}</p><h2>Core premise</h2><p>${esc(w.premise)}</p><div class="two"><div><h3>Geography</h3><p>${esc(w.geo)}</p></div><div><h3>Society</h3><p>${esc(w.society)}</p></div><div><h3>Technology</h3><p>${esc(w.tech)}</p></div></div>${dec}`,
+   Rules:w.rules.map((r,i)=>`<div class="ev"><small>Rule ${i+1}</small><br>${esc(r)}</div>`).join(""),
+   History:w.history.map(h=>`<div class="ev"><small>${esc(h[0])}</small><br>${esc(h[1])}</div>`).join(""),
+   Characters:`<div class="grid">${w.chars.map(c=>`<div class="card"><div class="cb"><b class="d">${esc(c.n)}</b><span class="tag">${esc(c.role)}</span><p><i>${esc(c.pers)}</i><br>Goal: ${esc(c.goal)}<br>Secret: ${esc(c.secret)}<br>Mood: ${esc(c.mood)}<br>${esc(c.rel)}</p></div></div>`).join("")}</div><div class="note">Character chat comes in Phase 2 and needs an AI key.</div>`,
+   Locations:`<div class="grid">${w.locs.map(l=>`<div class="card"><div class="cb"><b class="d">${esc(l[0])}</b><p>${esc(l[1])}</p></div></div>`).join("")}</div>`,
+   Events:tl.pending?dec:`<div class="note">No open decision on this timeline.</div>`,
+   Timeline:`<div class="note"><b>${esc(tl.label)}</b>: ${sh.length} shared event(s) inherited, ${un.length} unique to this timeline.</div>`+(sh.length?`<div class="grp">Shared history from “${esc(par?par.label:"parent")}” and earlier (dashed, faded)</div>`+sh.map(e=>evh(e,"shared")).join("")+`<div class="branchpt">Branch point: this timeline diverges here</div>`:"")+`<div class="grp">${sh.length?"Unique to this timeline":"Original timeline events"}</div>`+un.map(e=>evh(e,"")).join(""),
+   Forks:`<div class="grid">${tls.map(t=>`<div class="card"><div class="cb"><b class="d">${esc(t.label)}</b><div class="meta"><span>${t.parent?"Forked from "+esc(tls.find(x=>x.id===t.parent)?.label||"?"):"Original"}</span><span>${t.inh} shared, ${t.events.length-t.inh} unique</span></div><button class="btn ${t.id===tl.id?"on":""}" data-act="open" data-w="${id}" data-t="${t.id}">${t.id===tl.id?"Viewing":"View timeline"}</button></div></div>`).join("")}</div>`,
+   Community:`<div class="row"><button class="btn ${S.likes[id]?"on":""}" data-act="like" data-w="${id}">${S.likes[id]?"Liked":"Like"} (${likes(w)})</button></div><h2>Comments</h2>${(S.comments[id]||[]).map(c=>`<div class="ev">${esc(c)}</div>`).join("")||'<div class="note">No comments yet.</div>'}<textarea id="cm" rows="2" maxlength="300" placeholder="Add a comment"></textarea><div class="err" id="err" role="alert"></div><button class="btn p" data-act="comment" data-w="${id}">Post comment</button>`}[tab];
+  return `<div class="cov" ${cov(w).replace('style="','style="height:180px;border-radius:16px;margin-bottom:14px;')}><b class="big">${esc(w.name)}</b></div>
+  <div class="row"><span class="tag">${esc(w.cat)}</span><span class="meta">${(w.explorers||0).toLocaleString()} explorers, ${(w.forks||0).toLocaleString()} forks, by ${esc(w.creator)}</span></div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="copy" data-w="${id}">Copy share link</button>${tl.parent?`<button class="btn" data-act="fork-main" data-w="${id}">Back to original timeline</button>`:`<span class="tag">Viewing the original timeline</span>`}</div>
+  <div class="tabs" role="tablist">${T.map(t=>`<button class="${t===tab?"on":""}" role="tab" aria-selected="${t===tab}" data-act="tab" data-v="${t}">${t}</button>`).join("")}</div>${body}`}
+function bind(){const g=document.getElementById("q");if(g&&window._q){g.value=window._q;window._q=""}}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset;
+  if(a==="filter"){filter=d.v;R()}
+  else if(a==="tab"){tab=d.v;R()}
+  else if(a==="genre"){document.querySelectorAll('[data-act=genre]').forEach(x=>x.classList.toggle("on",x===b))}
+  else if(a==="tone"){b.classList.toggle("on")}
+  else if(a==="surprise"){const s=["What if gravity switched off every Sunday?","What if cities could migrate like herds?","What if your shadow could testify?","What if the internet had a physical location?","What if time ran backward in the north?"];document.getElementById("q").value=s[Math.floor(Math.random()*s.length)]}
+  else if(a==="daily"){window._q=d.q;location.hash="create"}
+  else if(a==="gen"){
+    const q=document.getElementById("q").value.trim(),er=document.getElementById("err");
+    if(q.length<8){er.textContent="Enter a question of at least 8 characters.";return}
+    if(busy)return;busy=true;const tok=routeTok;b.innerHTML='<span class="spin"></span> Generating…';
+    const cat=document.querySelector("[data-act=genre].on").dataset.v,tn=[...document.querySelectorAll("[data-act=tone].on")].map(x=>x.dataset.v);
+    setTimeout(()=>{if(tok!==routeTok){busy=false;return}try{const w=gen(q,cat,tn);w.explorers=1;w.forks=0;S.worlds.push(w);S.tls.push(newTl(w));S.mine[w.id]={created:1};save();window._q="";toast("World created.");location.hash=w.id}catch(x){er.textContent="Something went wrong. Try again.";b.textContent="Generate world"}busy=false},900)}
+  else if(a==="fork"){const t=forkWorld(d.t,d.c);tab="Timeline";toast("New timeline created. The original is unchanged.");R()}
+  else if(a==="open"){S.active[d.w]=d.t;save();tab="Timeline";if(location.hash.slice(1)===d.w)R();else{pendingTab="Timeline";location.hash=d.w}}
+  else if(a==="fork-main"){const t=S.tls.find(x=>x.worldId===d.w&&!x.parent);S.active[d.w]=t.id;save();tab="Overview";R()}
+  else if(a==="like"){S.likes[d.w]=!S.likes[d.w];save();R()}
+  else if(a==="comment"){const v=document.getElementById("cm").value.trim();if(!v){document.getElementById("err").textContent="Write something first.";return}(S.comments[d.w]=S.comments[d.w]||[]).unshift(v);save();R()}
+  else if(a==="follow"){S.follows[d.v]=!S.follows[d.v];save();R()}
+  else if(a==="copy"){const u=location.href.split("#")[0]+"#"+d.w,own=S.worlds.find(w=>w.id===d.w).creator==="You";
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast(own?"Copied. Your own worlds open only in this browser until a database is connected.":"Link copied.")).catch(()=>toast("Copy failed. Copy the address bar instead."))}
+  else if(a==="reset"){if(confirm("Delete all worlds, forks and likes saved in this browser?")){try{localStorage.removeItem(KEY)}catch(x){}S=load();location.hash="";R()}}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q"){e.preventDefault();document.getElementById("go").click()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"||e.target.id==="cm"){const x=document.getElementById("err");if(x)x.textContent=""}});
+window.addEventListener("hashchange",()=>{routeTok++;busy=false;tab=pendingTab||"Overview";pendingTab=null;R();scrollTo(0,0)});R();
+</script></body></html>

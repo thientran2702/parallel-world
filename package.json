@@ -1,0 +1,39 @@
+{
+  "name": "parallel-world",
+  "version": "2.1.0",
+  "private": true,
+  "description": "PARALLEL WORLD Phase 2.1: world simulation indicators, butterfly-effect news, legacy-safe storage and five-language VERITAS content.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:legacy-e2e": "node legacy/phase-1.1/e2e.js http://localhost:8124/index.html",
+    "test:ui": "node tests/ui/ui.e2e.mjs",
+    "test:all": "npm test && npm run test:ui"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@supabase/supabase-js": "^2.119.2",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "esbuild": "^0.24.0",
+    "playwright": "^1.49.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
