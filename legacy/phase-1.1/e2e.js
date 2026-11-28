@@ -37,7 +37,7 @@ async function forkChain(wid,label){
  await t("Discover: Daily What If prefills the Create form",async()=>{await go("");await page.click("[data-act=daily]");await page.waitForSelector("#q");as((await page.inputValue("#q")).length>8,"prefill")});
  await t("Hero buttons, card Explore links and Back-to-original button work",async()=>{
   await go("");await page.click('.hero a:has-text("Create a world")');await page.waitForSelector("#q");
-  await go("");await page.click('.hero a:has-text("Explore VERITAS")');await page.waitForSelector(".dec");as((await page.evaluate(()=>location.hash))==="#w-veritas","hash");
+  await go("");await page.click('.hero a:has-text("Explore the worlds")');await page.waitForSelector(".dec");as((await page.evaluate(()=>location.hash))==="#w-veritas","hash");
   await go("");await page.locator('.card a:has-text("Explore")').nth(3).click();await page.waitForSelector(".tabs");
   await go("w-veritas");await page.click('.opt[data-c="B"]');await page.click('[data-act=fork-main]');as(await page.locator(".tabs button.on").innerText()==="Overview"&&/ORACLE/.test(await page.locator(".dec").innerText()),"back to original shows the original decision")});
  await t("Create: empty and short input show an error",async()=>{await go("create");await page.fill("#q","");await page.click("#go");as(/at least 8/.test(await txt("#err")),"msg");await page.fill("#q","short");await page.click("#go");as(/at least 8/.test(await txt("#err")),"msg2")});
@@ -55,11 +55,11 @@ async function forkChain(wid,label){
   await page.click("[data-act=comment]");as(/Write something/.test(await txt("#err")),"empty err");await page.fill("#cm","Great world <b>x</b>");await page.click("[data-act=comment]");as(/Great world/.test(await txt(".ev")),"shown");as(await page.locator(".ev b").count()===0,"escaped")});
  await t("Copy share link button gives feedback",async()=>{await page.click("[data-act=copy]");await page.waitForSelector(".toast")});
  let chain;
- await t("VERITAS: Fork A/B/C each produce distinct content & independent timelines",async()=>{
+ await t("Seed world: Fork A/B/C each produce distinct content & independent timelines",async()=>{
   await go("w-veritas");await page.click('.tabs button:has-text("Overview")');if(await page.locator('[data-act=fork-main]').count())await page.click('[data-act=fork-main]');
   const labels=[];for(const c of ["A","B","C"]){await page.click('.tabs button:has-text("Overview")');if(await page.locator('[data-act=fork-main]').count())await page.click('[data-act=fork-main]');await page.click(`.opt[data-c="${c}"]`);const S=await rd();labels.push(S.tls[S.tls.length-1].label);}
   as(new Set(labels).size===3,"labels "+labels);const S=await rd();const o=S.tls.find(x=>x.id==="t-veritas");as(o.events.length===6&&o.pending.title==="ORACLE’s Ultimatum"&&!o.parent,"original changed")});
- await t("VERITAS: 4 generations of nested forks, no ancestor ever modified",async()=>{chain=await forkChain("w-veritas","veritas")});
+ await t("Seed world: 4 generations of nested forks, no ancestor ever modified",async()=>{chain=await forkChain("w-veritas","veritas")});
  await t("Generic world: 4 generations of nested forks",async()=>{await forkChain("w-s0","s0")});
  await t("Created world: 4 generations of nested forks",async()=>{await forkChain(newId,"created")});
  await t("Timeline tab: shared vs unique events are clearly separated",async()=>{

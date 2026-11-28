@@ -49,7 +49,7 @@ await t("Nav: all 6 items open the right page and highlight", async () => {
   for (const k in want) { await page.click(`nav a:has-text("${k}")`); await page.waitForSelector(want[k], { timeout: 2000 }); as(await page.locator("nav a.on").innerText() === k, "active " + k); } });
 await t("Hero buttons, card Explore links and daily question work", async () => {
   await page.click('.hero a:has-text("Create a world")'); await page.waitForSelector("#q"); await nav("/");
-  await page.click('.hero a:has-text("Explore VERITAS")'); await page.waitForSelector(".dec"); as(await path() === "/w/w-veritas", "path"); await nav("/");
+  await page.click('.hero a:has-text("Explore the worlds")'); await page.waitForSelector(".dec"); as(await path() === "/w/w-veritas", "path"); await nav("/");
   await page.locator('.card a:has-text("Explore")').nth(3).click(); await page.waitForSelector(".tabs");
   await nav("/"); await page.click("[data-act=daily]"); await page.waitForSelector("#q"); as((await page.inputValue("#q")).length > 8 && (await path()) === "/create", "daily prefill"); });
 await t("Discover: every category chip works", async () => { await nav("/"); for (const c of ["Fantasy", "Science Fiction", "Horror", "Dystopian", "Mystery", "Realistic", "Surreal", "All"]) { await page.click(`[data-act=filter][data-v="${c}"]`); as(await page.locator(".card, .note").count() > 0, c); } });
@@ -88,18 +88,18 @@ await t("Create: double-click sends exactly one request; inputs are locked while
   await page.route("**/api/worlds/generate", async (r) => { await new Promise((x) => setTimeout(x, 500)); r.continue().catch(() => {}); });
   await page.click("#go"); await page.click("#go", { force: true }).catch(() => {}); as(await page.locator("#q").isDisabled(), "input locked"); await page.waitForSelector(".tabs"); as(n === 1, "requests " + n); await page.unroute("**/api/worlds/generate"); });
 await t("World page: all 9 tabs render and highlight", async () => { await nav("/w/w-veritas"); for (const k of ["Overview", "Rules", "History", "Characters", "Locations", "Events", "Timeline", "Forks", "Community"]) { await tab(k); as((await main()).length > 150, k + " empty"); as(await page.locator(".tabs button.on").innerText() === k, k); } });
-await t("VERITAS content intact: rules, characters, conflicts, three choices with consequences", async () => {
+await t("Built-in world content intact: rules, characters, conflicts, three choices with consequences", async () => {
   await tab("Overview"); const m = await main(); as(/Humans cannot knowingly tell lies/.test(m) && /ORACLE’s Ultimatum/.test(m) && /Major conflicts/.test(m), "overview");
   as(await page.locator(".opt").count() === 3 && /THE MACHINE TRUTH/.test(m) && /Trust shifts to a machine/.test(m), "choices"); await tab("Rules"); as(await page.locator(".ev").count() === 6, "6 rules"); await tab("Characters"); as(/Dr\. Elena Voss/.test(await main()) && /ORACLE/.test(await main()), "chars"); });
 await t("Community tab: like toggles, empty comment errors, comment saved & escaped", async () => {
   await tab("Community"); await page.click("[data-act=like]"); as(/Liked/.test(await page.locator("[data-act=like]").innerText()), "liked"); await page.click("[data-act=like]");
   await page.click("[data-act=comment]"); as(/Write something/.test(await page.locator("#err").innerText()), "empty err"); await page.fill("#cm", "Great world <b>x</b>"); await page.click("[data-act=comment]"); as(/Great world/.test(await page.locator(".ev").first().innerText()) && await page.locator(".ev b").count() === 0, "comment"); });
 await t("Copy share link gives feedback", async () => { await page.click("[data-act=copy]"); await page.waitForSelector(".toast"); });
-await t("Fork A/B/C on VERITAS: distinct labels & next decisions; original untouched", async () => {
+await t("Fork A/B/C on the built-in world: distinct labels & next decisions; original untouched", async () => {
   await nav("/w/w-veritas"); const orig0 = JSON.stringify((await S()).timelines.find((x) => x.id === "t-veritas")); const labels = [], nexts = [];
   for (const c of ["A", "B", "C"]) { await tab("Overview"); if (await page.locator("[data-act=fork-main]").count()) await page.click("[data-act=fork-main]"); await page.click(`.opt[data-c="${c}"]`); const n = (await S()).timelines.at(-1); labels.push(n.label); nexts.push(n.pending.title); }
   as(new Set(labels).size === 3 && eq(nexts, ["The Reckoning", "The Quiet Network", "The Verification Act"]), "labels " + labels); as(JSON.stringify((await S()).timelines.find((x) => x.id === "t-veritas")) === orig0, "original changed"); });
-await t("Nested forks (4 generations) on VERITAS: ancestors/siblings never modified", () => forkChain("w-veritas"));
+await t("Nested forks (4 generations) on the built-in world: ancestors/siblings never modified", () => forkChain("w-veritas"));
 await t("Nested forks (4 generations) on a sample world", () => forkChain("w-s0"));
 await t("Nested forks (4 generations) on a user-created world", async () => { const s = await S(); await forkChain(s.worlds.find((w) => w.creator === "You").id); });
 await t("Timeline tab separates shared history, branch point and unique events; character states are per-timeline", async () => {

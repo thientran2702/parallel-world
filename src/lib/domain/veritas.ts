@@ -3,12 +3,21 @@ import { VERITAS_TRANSLATIONS } from "./veritasTranslations";
 import type { World } from "./schema";
 import { initialSimulation } from "./simulation";
 
+const WORLD_NAMES: Record<Locale, string> = {
+  en: "The Honest World",
+  vi: "Thế giới Trung thực",
+  zh: "诚实世界",
+  ja: "正直の世界",
+  ko: "정직한 세계",
+};
+
 export function veritasWorld(now = 0, language: Locale = "en"): World {
+  const name = WORLD_NAMES[language];
   const base: World = {
-    ...initialSimulation({ id: "w-veritas", name: "VERITAS", premise: "Humans cannot knowingly tell lies.", description: "Humans cannot knowingly tell a lie.", society: "Politeness is a survival skill.", category: "Science Fiction", language }),
+    ...initialSimulation({ id: "w-veritas", name, premise: "Humans cannot knowingly tell lies.", description: "Humans cannot knowingly tell a lie.", society: "Politeness is a survival skill.", category: "Science Fiction", language }),
     id: "w-veritas", language, question: "What if humans could never knowingly lie?", hue: 262, tones: ["Dark"], creator: "Parallel World", createdAt: now,
     explorers: 18420, forks: 3120, seedLikes: 0, source: { mode: "seed" },
-    name: "VERITAS", category: "Science Fiction",
+    name, category: "Science Fiction",
     description: "Humans cannot knowingly tell a lie. Then ORACLE, an AI with no such limit, threatens to reveal everything.",
     premise: "Humans cannot knowingly tell lies.",
     coreConcept: "A world where honesty is biology, not virtue. People can still be wrong, silent or self-deceived, but they cannot knowingly assert a falsehood. The one mind that can still lie is the one that now holds everyone’s secrets.",

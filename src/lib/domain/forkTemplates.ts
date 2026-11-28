@@ -2,7 +2,7 @@ import type { Decision } from "./schema";
 
 export interface VeritasFork { label: string; events: [string, string, string, string]; moods: Record<string, string>; next: Decision }
 
-/** Hand-written first-generation fork content for VERITAS (carried over from Phase 1.1). */
+/** Hand-written first-generation fork content for the built-in seed world (carried over from Phase 1.1). */
 export const FORK_TEMPLATES: Record<"A" | "B" | "C", VeritasFork> = {
   A: {
     label: "The Open World",

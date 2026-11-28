@@ -12,7 +12,7 @@ const fork = (s: AppState, parentId: string, c: "A" | "B" | "C", id: string) => 
   return applyFork(s, parentId, c, buildTemplateFork({ world, parent, choice, depth: decisionDepth(parent) }), id, 1000);
 };
 
-test("seed state is valid and contains VERITAS plus 7 sample worlds", () => {
+test("seed state is valid and contains the built-in world plus 7 sample worlds", () => {
   const s = seedState(1);
   assert.equal(validateState(s).success, true);
   assert.equal(s.worlds.length, 8); assert.equal(s.timelines.length, 8);
@@ -48,7 +48,7 @@ test("fork never mutates parent or original (deep-frozen state) and returns a ne
   }
 });
 
-test("VERITAS forks A/B/C produce distinct, hand-written content and next decisions", () => {
+test("built-in world forks A/B/C produce distinct, hand-written content and next decisions", () => {
   const s = seedState(1);
   const out = (["A", "B", "C"] as const).map((c) => fork(s, "t-veritas", c, `t-${c}`).timeline);
   assert.deepEqual(out.map((t) => t.label), ["The Open World", "The Silent World", "The Machine Truth"]);

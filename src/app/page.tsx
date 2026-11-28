@@ -76,7 +76,7 @@ export default function Discover() {
           <h2 id="home-daily-title">{t("discover.dailyTitle")}</h2>
           <p>{day}</p>
         </div>
-        <Link className="home-spotlight-link" href={`/create?q=${encodeURIComponent(day)}`}>{t("home.dailyCta")}</Link>
+        <Link className="home-spotlight-link" href={`/create?prompt=${encodeURIComponent(day)}`}>{t("home.dailyCta")}</Link>
       </section>
 
       <section className="home-steps-section" aria-labelledby="home-steps-title">

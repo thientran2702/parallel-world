@@ -11,7 +11,7 @@ const ERROR_CODES = ["NETWORK", "TOO_MANY_REQUESTS", "AUTH", "RATE_LIMITED", "UP
 
 export function CreateForm() {
   const router = useRouter(), toast = useToast(), params = useSearchParams(), { t, locale } = useI18n();
-  const [q, setQ] = useState(params.get("q") ?? "");
+  const [q, setQ] = useState(params.get("prompt") ?? params.get("q") ?? "");
   const [genre, setGenre] = useState<Category>("Fantasy");
   const [tones, setTones] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);

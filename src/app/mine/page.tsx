@@ -60,11 +60,18 @@ export default function Mine() {
   const createdWorldCards = allWorldCards.slice(0, displayWorlds.length);
   const joinedWorldCards = allWorldCards.slice(displayWorlds.length);
 
-  if (loading) return <div className="game-loading"><span className="spin" /> {t("common.loadingWorlds")}</div>;
+  if (loading) return (
+    <>
+      <h1 style={{ fontSize: 40 }}>{t("mine.title")}</h1>
+      <p className="page-subtitle">{t("mine.subtitle")}</p>
+      <div className="game-loading"><span className="spin" /> {t("common.loadingWorlds")}</div>
+    </>
+  );
 
   return (
     <>
       <h1 style={{ fontSize: 40 }}>{t("mine.title")}</h1>
+      <p className="page-subtitle">{t("mine.subtitle")}</p>
       {error && <div className="err">{error}</div>}
 
       <h2>{t("mine.created")}</h2>

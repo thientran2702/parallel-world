@@ -2,7 +2,7 @@
   "name": "parallel-world",
   "version": "2.1.0",
   "private": true,
-  "description": "PARALLEL WORLD Phase 2.1: world simulation indicators, butterfly-effect news, legacy-safe storage and five-language VERITAS content.",
+  "description": "PARALLEL WORLD Phase 2.1: world simulation indicators, butterfly-effect news, legacy-safe storage and five-language seed content.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

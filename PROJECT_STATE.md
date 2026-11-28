@@ -1,6 +1,6 @@
 # PROJECT_STATE: PARALLEL WORLD
 
-Living handoff document. Update it at the end of every phase. Last updated: Phase 2.1 (World Simulation + VERITAS Localization).
+Living handoff document. Update it at the end of every phase. Last updated: Phase 2.1 (World Simulation + Seed Localization).
 
 ## 1. What this project is
 A web app where users create fictional alternate worlds from a "What if" question, make decisions, and fork timelines. Core rule: **a fork never modifies its parent or the original timeline.**
@@ -13,11 +13,11 @@ A web app where users create fictional alternate worlds from a "What if" questio
 | Persistence | Browser `localStorage`: `pw-v2` (app state), `pw-lang` (UI language). Phase 1.x `pw-v1` is migrated on first load |
 | AI | Provider-independent layer: OpenAI-compatible, Anthropic, demo (templates). Server-side only |
 | Languages | UI and world content: en (default), vi, zh (Simplified), ja, ko |
-| Forks | Template/hand-written content (VERITAS first generation). **AI Fork Engine not built** |
+| Forks | Template/hand-written content for the built-in seed world. **AI Fork Engine not built** |
 
 ## 3. Roadmap
 - Done: 1.0, 1.1 (stabilisation + tests), 2.0 (Next.js foundation + AI World Generator), 2.0.1 (multilingual).
-- Done: Phase 2.1 simulation metrics, butterfly-effect news, legacy localStorage normalization, and localized VERITAS seed/forks.
+- Done: Phase 2.1 simulation metrics, butterfly-effect news, legacy localStorage normalization, and localized seed world/forks.
 - **Next: Phase 2.3 AI Fork Engine** (replace `templateForkContent`; must write in `world.language`).
 - Later: character chat, accounts + database (Supabase), real sharing of created worlds, community voting, multiverse features, streaming generation, shared rate limiter.
 
@@ -42,7 +42,7 @@ Rules of the road: browser code never imports `lib/ai` or `lib/server`; only `li
 
 ## 6. Language design (2.0.1)
 - **UI language** = React context + `pw-lang`; pure `translate(locale, key, params)` with fallback en then key. Cannot touch world data.
-- **World language** = `world.language`, chosen on the Create page (defaults to the UI language until the user picks), sent to `/api/worlds/generate` as `language`. The built-in VERITAS world and its sample forks are rebuilt in the selected UI locale across en/vi/zh/ja/ko; user-created worlds keep their own language.
+- **World language** = `world.language`, chosen on the Create page (defaults to the UI language until the user picks), sent to `/api/worlds/generate` as `language`. The built-in seed world and its sample forks are rebuilt in the selected UI locale across en/vi/zh/ja/ko; user-created worlds keep their own language.
 - Text written into worlds/timelines (demo worlds, template forks, "Choice:" prefix, "Premise established", "Unresolved") comes from `i18n/content/*` using **`world.language`**, never the UI language.
 - UI shows a translated name for the original timeline (`displayLabel`) while the stored label stays `"Original timeline"`.
 - Data attributes used by tests (`data-act`, `data-v`, `data-c`) stay English and language-neutral.
@@ -64,7 +64,7 @@ First thing to do on a networked machine: `npm install && npm run typecheck && n
 ## 9. Known issues / limits
 - Created worlds live only in the creating browser (no database); share links work only for built-in worlds.
 - Rate limiter is in-memory per instance.
-- VERITAS and sample worlds are English; VERITAS forks are English hand-written content.
+- The built-in seed world and sample worlds are English; its forks are English hand-written content.
 - Default model names (`gpt-4o-mini`, `claude-sonnet-5-5`) may need changing.
 - Server error strings and `/api/health` are English (UI translates by code).
 
@@ -75,7 +75,7 @@ First thing to do on a networked machine: `npm install && npm run typecheck && n
 - Update this file and the README at the end of every phase.
 
 ## 11. Changelog
-- 2.1.0: added survival metrics (order/freedom/trust/chaos), VERITAS deviation, butterfly-effect news to worlds and timelines; added localStorage normalization for older pw-v2 records; simulation updates on every fork; localized VERITAS world and sample fork generation for all five locales; added simulation panel to Overview and Timeline.
+- 2.1.0: added survival metrics (order/freedom/trust/chaos), baseline deviation, butterfly-effect news to worlds and timelines; added localStorage normalization for older pw-v2 records; simulation updates on every fork; localized seed world and sample fork generation for all five locales; added simulation panel to Overview and Timeline.
 - 2.0.1: multilingual UI (5 languages), World Language setting, language-aware generation/validation, localized template content, `lang` attributes, 24 new unit tests and 22 new browser tests. No change to data model except optional `world.language` (default `en`).
 - 2.0: Next.js/TypeScript/Tailwind migration, AI World Generator, provider layer, timeline model with branch points and origin tracking, pw-v1 migration.
 - 1.1: bug fixes, shared-vs-unique timeline display, 31 e2e tests.

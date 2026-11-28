@@ -4,7 +4,7 @@ Create a world. Change its rules. See what happens.
 
 Phase 2.0 moves PARALLEL WORLD from a single static HTML file to a **Next.js 15 + React 19 + TypeScript + Tailwind** app with
 server-side API routes and a provider-independent AI layer. It ships the first real AI feature, the **World Generator**,
-and a timeline data model ready for the AI Fork Engine (Phase 2.3). The Phase 1.1 look, pages, VERITAS world and forking are preserved.
+and a timeline data model ready for the AI Fork Engine (Phase 2.3). The Phase 1.1 look, pages, built-in seed world and forking are preserved.
 
 Phase 2.0.1 adds **multilingual support**: the interface is available in English, Vietnamese, Simplified Chinese, Japanese and Korean, and every new world can be generated in any of those languages.
 
@@ -28,10 +28,10 @@ Two independent settings:
 | **UI language** | selector in the main navigation | menus, buttons, tabs, notifications, errors, empty states, number formats | `localStorage["pw-lang"]` (its own key) |
 | **World language** | "World language" on the Create page | the language the AI writes the new world in | `world.language` inside the world (`pw-v2`) |
 
-- English is the default. The UI language is remembered across reloads and tabs. The Create page's World language follows the UI language until you pick one explicitly.
+- First visit shows a Vietnamese/English language picker. The confirmed UI language is remembered across reloads; the Create page's World language follows the UI language until you pick one explicitly.
 - Switching the UI language never edits worlds, timelines, forks, IDs or progress: it is a pure text lookup, and a browser test checks that `pw-v2` stays byte-identical across all five languages.
-- World content (names, rules, history, events, fork texts) stays in the language it was written in and is tagged with `lang="…"` for correct fonts and screen readers. Worlds created before 2.0.1, VERITAS and the sample worlds are English.
-- Forking a non-English world writes new timeline text in that world's language (including the "Choice:" prefix and event titles). VERITAS's hand-written forks are English only.
+- World content (names, rules, history, events, fork texts) stays in the language it was written in and is tagged with `lang="…"` for correct fonts and screen readers. Worlds created before 2.0.1, the built-in seed world and sample worlds are English.
+- Forking a non-English world writes new timeline text in that world's language (including the "Choice:" prefix and event titles). The built-in seed world's hand-written forks are English only.
 - The generator sends the world language to the model; the system prompt requires every human-readable value in that language while keeping JSON keys, `category` and choice ids in English. The server then checks the reply's script/language (`src/lib/i18n/detect.ts`) and asks the model to redo it once if it answered in the wrong language. Demo mode writes template worlds in each language.
 - Error messages from the API are English, but the UI translates them by error code.
 
@@ -146,7 +146,7 @@ English, Vietnamese, Simplified Chinese, Japanese and Korean UI; language select
 
 ## Implemented in 2.0
 
-Next.js/TypeScript/Tailwind foundation; all Phase 1.1 pages and tabs; VERITAS and A/B/C forks; nested independent timelines; shared-vs-unique history display;
+Next.js/TypeScript/Tailwind foundation; all Phase 1.1 pages and tabs; the built-in seed world and A/B/C forks; nested independent timelines; shared-vs-unique history display;
 server-side World Generator with OpenAI-compatible and Anthropic adapters and demo fallback; validation, repair, retries, rate limiting; loading/error/retry UI;
 pw-v1 to pw-v2 data migration; share links `/w/<id>` (old `/#w-id` links redirect); documented env vars; tests.
 
@@ -173,8 +173,8 @@ The Discover page and world cards use locally bundled generated illustrations in
 
 ## Phase 2.1 — World Simulation
 
-Each stored world and each timeline fork now carries four 0–100 indicators (Order, Freedom, Trust, Chaos), a 0–100 deviation score from the VERITAS baseline, and two or three butterfly-effect news items. New worlds receive deterministic initial estimates when AI or Demo content is wrapped into the domain model. Forks calculate their own metrics from the parent timeline and selected choice; parent timelines are never mutated.
+Each stored world and each timeline fork now carries four 0–100 indicators (Order, Freedom, Trust, Chaos), a 0–100 deviation score from the reference baseline, and two or three butterfly-effect news items. New worlds receive deterministic initial estimates when AI or Demo content is wrapped into the domain model. Forks calculate their own metrics from the parent timeline and selected choice; parent timelines are never mutated.
 
-Older `pw-v2` localStorage records are normalized before Zod validation and saved back in the upgraded shape. VERITAS seed content and its template forks support English, Vietnamese, Simplified Chinese, Japanese, and Korean. Changing the UI language rebuilds only the built-in VERITAS world and its sample forks; user-created worlds retain their selected world language.
+Older `pw-v2` localStorage records are normalized before Zod validation and saved back in the upgraded shape. Built-in seed content and its template forks support English, Vietnamese, Simplified Chinese, Japanese, and Korean. Changing the UI language rebuilds only the built-in seed world and its sample forks; user-created worlds retain their selected world language.
 
 The indicators and news are deterministic, rule-based simulation signals for the prototype. They are not yet generated by a dedicated AI Fork Engine or validated as real-world social-science measurements.

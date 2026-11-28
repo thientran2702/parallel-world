@@ -14,7 +14,7 @@ function migrateDecision(d: R | null | undefined): Decision | null {
 
 function migrateWorld(w: R): World {
   if (w.id === "w-veritas") {
-    // Re-hydrate the flagship world from its typed seed so VERITAS keeps stable character ids; keep the user's counters.
+    // Re-hydrate the built-in world from its typed seed so its character ids and user counters stay stable.
     return { ...veritasWorld(w.created ?? 0), explorers: w.explorers ?? 0, forks: w.forks ?? 0 };
   }
   const used = new Set<string>();

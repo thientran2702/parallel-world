@@ -1,4 +1,4 @@
-import type { Locale } from "../i18n/locales";
+import { isLocale, type Locale } from "../i18n/locales";
 import { demoWorldContent, hueOf } from "./demoWorld";
 import { AppStateSchema, type AppState, type Category, type World, type WorldContent, type WorldSource } from "./schema";
 import { createOriginalTimeline } from "./timeline";
@@ -70,7 +70,10 @@ export function normalizeAppState(raw: unknown): AppState | null {
   if (!Array.isArray(input.worlds) || !Array.isArray(input.timelines)) return null;
   const worlds = input.worlds.map((w: any) => {
     const sim = initialSimulation({ id: w.id, name: w.name ?? "Unknown", premise: w.premise ?? "", description: w.description ?? "", society: w.society ?? "", category: w.category, language: w.language ?? "en" });
-    return { ...w, metrics: w.metrics ?? sim.metrics, veritasDeviation: w.veritasDeviation ?? sim.veritasDeviation, butterflyNews: w.butterflyNews ?? sim.butterflyNews };
+    const name = w.id === "w-veritas"
+      ? veritasWorld(w.createdAt ?? 0, isLocale(w.language) ? w.language : "en").name
+      : w.name;
+    return { ...w, name, metrics: w.metrics ?? sim.metrics, veritasDeviation: w.veritasDeviation ?? sim.veritasDeviation, butterflyNews: w.butterflyNews ?? sim.butterflyNews };
   });
   const worldById = new Map<string, any>(worlds.map((w: any) => [w.id, w]));
   const timelines: any[] = [];
@@ -93,11 +96,13 @@ export function normalizeAppState(raw: unknown): AppState | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** Rebuilds only the built-in VERITAS world and its sample forks in the selected locale. User-created worlds are untouched. */
+/** Rebuilds only the built-in seed world and its sample forks in the selected locale. User-created worlds are untouched. */
 export function localizeVeritasState(state: AppState, language: Locale): AppState {
   const oldWorld = state.worlds.find((w) => w.id === "w-veritas");
-  if (!oldWorld || oldWorld.language === language) return state;
-  const world = { ...veritasWorld(oldWorld.createdAt, language), explorers: oldWorld.explorers, forks: oldWorld.forks, seedLikes: oldWorld.seedLikes, creator: oldWorld.creator };
+  if (!oldWorld) return state;
+  const localizedWorld = veritasWorld(oldWorld.createdAt, language);
+  if (oldWorld.language === language && oldWorld.name === localizedWorld.name) return state;
+  const world = { ...localizedWorld, explorers: oldWorld.explorers, forks: oldWorld.forks, seedLikes: oldWorld.seedLikes, creator: oldWorld.creator };
   const oldTimelines = state.timelines.filter((t) => t.worldId === world.id);
   const rootOld = oldTimelines.find((t) => !t.parentId);
   if (!rootOld) return { ...state, worlds: state.worlds.map((w) => w.id === world.id ? world : w) };

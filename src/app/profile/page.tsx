@@ -155,7 +155,13 @@ export default function Profile() {
       });
   }, [sourceNodes, displayWorlds, t]);
 
-  if (loading) return <div className="game-loading"><span className="spin" /> {t("common.loadingWorlds")}</div>;
+  if (loading) return (
+    <>
+      <h1 className="mb-6" style={{ fontSize: 40 }}>{t("profile.title")}</h1>
+      <p className="page-subtitle">{t("profile.subtitle")}</p>
+      <div className="game-loading"><span className="spin" /> {t("common.loadingWorlds")}</div>
+    </>
+  );
 
   const stat = (label: string, value: number) =>
     <div className="card"><div className="cb p-6 space-y-2"><b className="d">{label}</b><h2 style={{ margin: 0 }}>{num(value)}</h2></div></div>;
@@ -163,6 +169,7 @@ export default function Profile() {
   return (
     <div className="py-8 space-y-10">
       <h1 className="mb-6" style={{ fontSize: 40 }}>{t("profile.title")}</h1>
+      <p className="page-subtitle">{t("profile.subtitle")}</p>
       {error && <div className="err">{error}</div>}
       <div className="grid">
         {stat(t("profile.created"), worlds.length)}

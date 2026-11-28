@@ -53,7 +53,7 @@ test("legacy pw-v2 data missing simulation fields is normalized without losing w
   assert.ok(normalized!.timelines.every((t) => validMetrics(t.metrics) && t.butterflyNews.length >= 2));
 });
 
-test("VERITAS and its sample fork content can be rebuilt in all five locales", () => {
+test("built-in world and its sample fork content can be rebuilt in all five locales", () => {
   for (const locale of LOCALES) {
     const localized = localizeVeritasState(seedState(1, "en"), locale);
     const world = localized.worlds.find((w) => w.id === "w-veritas")!;
@@ -68,7 +68,7 @@ test("VERITAS and its sample fork content can be rebuilt in all five locales", (
 });
 
 
-test("switching VERITAS locale translates existing sample forks without changing their simulation values", () => {
+test("switching built-in world locale translates existing sample forks without changing their simulation values", () => {
   let state = seedState(1, "en");
   const parent = state.timelines[0], choice = parent.pending!.choices[0];
   const content = buildTemplateFork({ world: state.worlds[0], parent, choice, depth: 0 });

@@ -101,7 +101,7 @@ for (const l of LOCALES) {
   });
 }
 
-test("VERITAS and its sample fork templates follow each of the five selected locales", () => {
+test("built-in world and sample fork templates follow each of the five selected locales", () => {
   for (const l of LOCALES) {
     const s = seedState(1, l);
     const world = s.worlds[0], parent = s.timelines[0];

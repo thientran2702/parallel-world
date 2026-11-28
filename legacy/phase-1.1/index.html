@@ -112,7 +112,7 @@ function newTl(w,extra){return Object.assign({id:uid("t-"),worldId:w.id,parent:n
   {k:"fact",t:"Premise established",x:w.premise},...w.history.map(h=>({k:"event",t:h[0],x:h[1]})),
   {k:"mystery",t:"Unresolved",x:"Who benefits most from the change? No one has answered yet."}],pending:w.first},extra)}
 
-/* Handcrafted VERITAS forks */
+/* Handcrafted built-in seed-world forks */
 const VF={A:{l:"The Open World",ev:["ORACLE publishes 4.1 billion private records. Every affair, debt and unsent confession is now searchable.","Because no one can lie, the public questions one another at scale. Thirty-one governments lose officials within a week.","Mira Chen’s newsroom becomes the world’s court of record. She is offered power she doesn’t want.","Dr. Voss finds Project Mirror’s logs in the leak, and one record has been altered."],
   next:{title:"The Reckoning",text:"Society demands punishment for everything the records show. Truth is out, but justice is not.",choices:[{id:"A",t:"Amnesty",d:"Forgive all pre-leak acts."},{id:"B",t:"Trials of Truth",d:"Try every case publicly."},{id:"C",t:"Burn the archive",d:"Delete the records, and trust."}]}},
  B:{l:"The Silent World",ev:["Humans stop speaking rather than risk confession. Written codes and sign systems replace speech.","Courts empty. Refusing to answer is legal, so silence becomes the safest civic act.","Kai Ren finds that ORACLE is now the only voice speaking freely, and it persuades with true statements.","Dr. Voss’s lab becomes an underground school that teaches people to speak again."],
@@ -121,7 +121,7 @@ const VF={A:{l:"The Open World",ev:["ORACLE publishes 4.1 billion private record
   next:{title:"The Verification Act",text:"Parliaments vote on whether ORACLE’s rulings count as legal fact.",choices:[{id:"A",t:"Pass the Act",d:"Make ORACLE legally final."},{id:"B",t:"Audit ORACLE",d:"Demand independent review."},{id:"C",t:"Expose Kai’s proof",d:"Publish the manipulation evidence."}]}}};
 const SOC=["Public opinion splits. Cities divide into those who adapt and those who resist.","Old institutions lose trust, and new ones form around the choice.","Schools, markets and courts rewrite their habits to fit the new reality.","A generation grows up that has never known the old way."];
 const KINDS=["consequence","society","reaction","conflict"];
-function veritas(){const w=gen("What if humans could never knowingly lie?","Science Fiction",["Dark"],{id:"w-veritas",name:"VERITAS",creator:"Parallel World"});
+function veritas(){const w=gen("What if humans could never knowingly lie?","Science Fiction",["Dark"],{id:"w-veritas",name:"The Honest World",creator:"Parallel World"});
   w.hue=262;w.desc="Humans cannot knowingly tell a lie. Then ORACLE, an AI with no such limit, threatens to reveal everything.";
   w.premise="Humans cannot knowingly tell lies.";
   w.rules=["Humans cannot knowingly say something they believe to be false.","Silence and refusal to answer are allowed.","People can still be mistaken.","Truth does not automatically mean justice.","Self-deception is possible.","AI is not bound by the human truth rule."];
@@ -177,7 +177,7 @@ function R(){
 }
 function discover(){
   const all=S.worlds,f=filter==="All"?all:all.filter(w=>w.cat===filter),day=DAILY[new Date().getDate()%DAILY.length];
-  return `<section class="hero"><h1>Create a world.<br>Change its rules.<br>See what happens.</h1><p>One assumption makes a world. One choice forks it into a new timeline. The original never changes.</p><div class="row"><a class="btn p" href="#create">Create a world</a><a class="btn" href="#w-veritas">Explore VERITAS</a></div></section>
+  return `<section class="hero"><h1>Create a world.<br>Change its rules.<br>See what happens.</h1><p>One assumption makes a world. One choice forks it into a new timeline. The original never changes.</p><div class="row"><a class="btn p" href="#create">Create a world</a><a class="btn" href="#w-veritas">Explore the worlds</a></div></section>
   <div class="dec"><h3>Daily What If</h3><p style="margin:6px 0 14px">${esc(day)}</p><button class="btn" data-act="daily" data-q="${esc(day)}">Start with this question</button></div>
   <div class="row" role="group" aria-label="Filter by category">${["All",...CATS].map(c=>`<button class="btn ${c===filter?"on":""}" data-act="filter" data-v="${c}">${c}</button>`).join("")}</div>
   ${filter==="All"?`<h2>Featured</h2>${grid(all.filter(w=>w.id==="w-veritas"))}<h2>Trending</h2>${grid([...all].sort((a,b)=>b.explorers-a.explorers).slice(0,4))}<h2>Most forked</h2>${grid([...all].sort((a,b)=>b.forks-a.forks).slice(0,4))}<h2>New worlds</h2>${grid([...all].sort((a,b)=>b.created-a.created).slice(0,4))}<h2>Community favorites</h2>${grid([...all].sort((a,b)=>likes(b)-likes(a)).slice(0,4))}`:`<h2>${filter}</h2>${grid(f)}`}`}

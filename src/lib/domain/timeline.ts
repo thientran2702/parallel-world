@@ -85,7 +85,7 @@ export function applyFork(state: AppState, parentId: string, choiceId: Choice["i
   return { state: next, timeline };
 }
 
-/** Phase 2.0 fork content: hand-written for VERITAS, templated elsewhere. Replaced by the AI Fork Engine in Phase 2.3. */
+/** Phase 2.0 fork content: hand-written for the built-in seed world, templated elsewhere. Replaced by the AI Fork Engine in Phase 2.3. */
 export function buildTemplateFork({ world, choice, depth }: ForkContext): ForkContent {
   const t = world.id === "w-veritas" && world.language === "en" && depth === 0 ? FORK_TEMPLATES[choice.id] : undefined;
   if (t) {

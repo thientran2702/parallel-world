@@ -52,7 +52,7 @@ test("forks gain branch points and inherited-vs-unique origin ids across generat
   assert.ok(gc.events.some((e) => e.originTimelineId === parent.parentId), "original's events keep the original as origin");
 });
 
-test("VERITAS keeps stable character ids, rules, and its original timeline decision", () => {
+test("built-in world keeps stable character ids, rules, and its original timeline decision", () => {
   const r = migrateV1(raw); assert.ok(r.ok); if (!r.ok) return;
   const v = r.state.worlds.find((w) => w.id === "w-veritas")!;
   assert.deepEqual(v.characters.map((c) => c.id), ["elena", "mira", "kai", "oracle"]);
