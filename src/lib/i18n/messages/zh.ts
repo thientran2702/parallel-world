@@ -20,7 +20,7 @@ export const zh: Messages = {
   "home.root": "原始时间线", "home.branchA": "分支 A", "home.branchB": "分支 B", "home.preview.branchA": "永恒黎明的世界", "home.preview.branchB": "夜晚成为记忆",
   "home.spotlightLabel": "今日灵感", "home.dailyCta": "试试这个假设 →", "home.howLabel": "开始你的故事", "home.stepsTitle": "三步改写历史",
   "home.step1": "设定最初的假设", "home.step2": "选择干预卡", "home.step3": "创建分支并揭晓结局",
-  "home.worldsLabel": "探索多元宇宙", "home.worldsTitle": "精选世界", "home.openGame": "进入世界", "home.noFeatured": "暂时还没有公开世界。", "home.worldsError": "无法加载精选世界，请稍后重试。", "home.translationError": "无法翻译世界信息；正在显示原文。",
+  "home.worldsLabel": "探索多元宇宙", "home.worldsTitle": "精选世界", "home.openGame": "进入世界", "home.noFeatured": "暂时还没有公开世界。", "home.worldsError": "无法加载精选世界，请稍后重试。",
   "daily.0": "假如睡眠是可选的会怎样？", "daily.1": "假如每座城市每天都为自己的法律投票会怎样？", "daily.2": "假如记忆可以交易会怎样？",
   "surprise.0": "假如重力每个星期天都会消失会怎样？", "surprise.1": "假如城市能像兽群一样迁徙会怎样？", "surprise.2": "假如你的影子能出庭作证会怎样？", "surprise.3": "假如互联网有一个实体位置会怎样？", "surprise.4": "假如北方的时间是倒着流的会怎样？", "surprise.5": "假如每个人都能听见一段来自未来的记忆会怎样？", "surprise.6": "假如所有海洋一夜之间都变成淡水会怎样？", "surprise.7": "假如整座城市共享彼此的梦境会怎样？", "surprise.8": "假如每个谎言都会改变天气会怎样？", "surprise.9": "假如人类在冰层之下发现第二个地球会怎样？",
   "create.kicker": "世界设计工作室", "create.title": "创建世界", "create.sub": "设定一个变量，改变现实的运行规则。",

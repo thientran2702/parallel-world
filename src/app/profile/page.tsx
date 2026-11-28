@@ -5,7 +5,7 @@ import { useI18n } from "@/components/I18n";
 import EndingCard, { type EndingCardData } from "@/components/EndingCard";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
-import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { translateClient } from "@/lib/translateClient";
 
 interface WorldRow {
   id: string;
@@ -98,8 +98,10 @@ export default function Profile() {
   useEffect(() => {
     let active = true;
     const run = async () => {
-      const values = await Promise.all(nodes.map(async (node) => {
-        const translated = await translateCachedObject(node.world_id, node.id, locale, {
+      const endingNodes = nodes.filter((node) => node.is_completed || !!node.ending_data);
+      const content = Object.fromEntries(endingNodes.map((node) => [
+        node.id,
+        {
           action_taken: node.action_taken ?? "",
           narrative: node.narrative ?? "",
           ending_summary: node.ending_data && typeof node.ending_data === "object"
@@ -111,29 +113,34 @@ export default function Profile() {
           ending_quote: node.ending_data && typeof node.ending_data === "object"
             ? (node.ending_data as Record<string, unknown>).ending_quote ?? ""
             : "",
-        });
+        },
+      ]));
+      const translated = await translateClient(locale, content, { skipSameLanguage: false });
+      const values = endingNodes.map((node) => {
+        const nodeTranslation = translated[node.id];
         return {
           ...node,
-          action_taken: typeof translated.action_taken === "string" ? translated.action_taken : node.action_taken,
-          narrative: typeof translated.narrative === "string" ? translated.narrative : node.narrative,
+          action_taken: typeof nodeTranslation?.action_taken === "string" ? nodeTranslation.action_taken : node.action_taken,
+          narrative: typeof nodeTranslation?.narrative === "string" ? nodeTranslation.narrative : node.narrative,
           ending_data: node.ending_data && typeof node.ending_data === "object"
             ? {
                 ...(node.ending_data as Record<string, unknown>),
-                ending_summary: translated.ending_summary ?? (node.ending_data as Record<string, unknown>).ending_summary,
-                ending_title: translated.ending_title ?? (node.ending_data as Record<string, unknown>).ending_title,
-                ending_quote: translated.ending_quote ?? (node.ending_data as Record<string, unknown>).ending_quote,
+                ending_summary: nodeTranslation?.ending_summary ?? (node.ending_data as Record<string, unknown>).ending_summary,
+                ending_title: nodeTranslation?.ending_title ?? (node.ending_data as Record<string, unknown>).ending_title,
+                ending_quote: nodeTranslation?.ending_quote ?? (node.ending_data as Record<string, unknown>).ending_quote,
               }
             : node.ending_data,
         } as NodeRow;
-      }));
+      });
       if (active) setTranslatedNodes(values);
     };
     if (nodes.length) void run();
     else setTranslatedNodes([]);
     return () => { active = false; };
-  }, [nodes, worlds, locale]);
+  }, [nodes, locale]);
 
-  const sourceNodes = translatedNodes.length ? translatedNodes : nodes;
+  const translatedNodeById = new Map(translatedNodes.map((node) => [node.id, node]));
+  const sourceNodes = nodes.map((node) => translatedNodeById.get(node.id) ?? node);
 
   const endingCards = useMemo<EndingCardData[]>(() => {
     return sourceNodes

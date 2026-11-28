@@ -1,17 +1,37 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "./I18n";
-import { hasConfirmedLanguage } from "@/lib/i18n/storage";
 
 type ModalStatus = "closed" | "open" | "closing";
 
 export function LanguageWelcomeModal() {
   const { setLocale } = useI18n();
   const [status, setStatus] = useState<ModalStatus>("closed");
+  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!hasConfirmedLanguage()) setStatus("open");
+    try {
+      if (window.localStorage.getItem("pw_language_confirmed") !== "true") setStatus("open");
+    } catch {
+      setStatus("open");
+    }
   }, []);
+
+  useEffect(() => {
+    if (status === "closed") return;
+
+    const background = Array.from(document.querySelectorAll<HTMLElement>("#nav, #app, footer"));
+    const previousInert = background.map((element) => element.inert);
+    const previousOverflow = document.body.style.overflow;
+    background.forEach((element) => { element.inert = true; });
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+
+    return () => {
+      background.forEach((element, index) => { element.inert = previousInert[index]; });
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [status]);
 
   useEffect(() => {
     if (status !== "closing") return;
@@ -29,6 +49,7 @@ export function LanguageWelcomeModal() {
   return (
     <div className={`language-welcome-backdrop${status === "closing" ? " closing" : ""}`}>
       <section
+        ref={dialogRef}
         className="language-welcome-dialog"
         role="dialog"
         aria-modal="true"
@@ -40,7 +61,7 @@ export function LanguageWelcomeModal() {
         <div className="language-welcome-options">
           <button type="button" className="language-welcome-option" onClick={() => chooseLanguage("vi")}>
             <strong>Tiếng Việt</strong>
-            <span>Khám phá đa vũ trụ và tạo thế giới bằng Tiếng Việt</span>
+            <span>Khám phá đa vũ trụ và kiến tạo thế giới bằng tiếng Việt</span>
           </button>
           <button type="button" className="language-welcome-option" onClick={() => chooseLanguage("en")}>
             <strong>English</strong>

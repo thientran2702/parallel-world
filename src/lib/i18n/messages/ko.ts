@@ -20,7 +20,7 @@ export const ko: Messages = {
   "home.root": "원래 타임라인", "home.branchA": "분기 A", "home.branchB": "분기 B", "home.preview.branchA": "영원한 새벽의 세계", "home.preview.branchB": "밤이 기억이 된 세계",
   "home.spotlightLabel": "오늘의 질문", "home.dailyCta": "이 가정을 시도하기 →", "home.howLabel": "이야기 시작하기", "home.stepsTitle": "3단계로 역사를 만들어요",
   "home.step1": "처음 가정 정하기", "home.step2": "개입 카드 선택하기", "home.step3": "분기하고 결말 확인하기",
-  "home.worldsLabel": "멀티버스 탐험", "home.worldsTitle": "추천 세계", "home.openGame": "세계로 들어가기", "home.noFeatured": "아직 공개된 세계가 없습니다.", "home.worldsError": "추천 세계를 불러오지 못했습니다. 나중에 다시 시도하세요.", "home.translationError": "세계 정보를 번역하지 못해 원문을 표시합니다.",
+  "home.worldsLabel": "멀티버스 탐험", "home.worldsTitle": "추천 세계", "home.openGame": "세계로 들어가기", "home.noFeatured": "아직 공개된 세계가 없습니다.", "home.worldsError": "추천 세계를 불러오지 못했습니다. 나중에 다시 시도하세요.",
   "daily.0": "만약 잠이 선택 사항이라면?", "daily.1": "만약 모든 도시가 매일 자기 법을 투표로 정한다면?", "daily.2": "만약 기억을 사고팔 수 있다면?",
   "surprise.0": "만약 매주 일요일마다 중력이 사라진다면?", "surprise.1": "만약 도시가 짐승 떼처럼 이주할 수 있다면?", "surprise.2": "만약 당신의 그림자가 증언할 수 있다면?", "surprise.3": "만약 인터넷에 물리적인 위치가 있다면?", "surprise.4": "만약 북쪽에서는 시간이 거꾸로 흐른다면?", "surprise.5": "모든 사람이 미래의 기억 하나를 들을 수 있다면?", "surprise.6": "하룻밤 사이 모든 바다가 담수로 바뀐다면?", "surprise.7": "도시 전체가 꿈을 공유한다면?", "surprise.8": "거짓말을 할 때마다 날씨가 바뀐다면?", "surprise.9": "인류가 얼음 아래에서 두 번째 지구를 발견한다면?",
   "create.kicker": "세계 디자인 스튜디오", "create.title": "세계 창조", "create.sub": "현실의 작동 방식을 바꿀 변수를 하나 정해 보세요.",

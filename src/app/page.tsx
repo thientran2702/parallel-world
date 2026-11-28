@@ -5,7 +5,7 @@ import { useI18n } from "@/components/I18n";
 import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
 import { getSupabaseClient } from "@/lib/supabase";
-import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
 import { isWorldPublic } from "@/lib/worldVisibility";
 
 interface PublicWorld {
@@ -122,10 +122,9 @@ function FeaturedWorlds() {
   const { t, locale, num } = useI18n();
   const [worlds, setWorlds] = useState<PublicWorld[]>([]);
   const [nodes, setNodes] = useState<TimelineNode[]>([]);
-  const [translatedWorlds, setTranslatedWorlds] = useState<PublicWorld[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [translationError, setTranslationError] = useState(false);
+  const translatedWorlds = useTranslatedWorlds(worlds);
 
   useEffect(() => {
     let active = true;
@@ -174,47 +173,15 @@ function FeaturedWorlds() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    const translateAll = async () => {
-      setTranslationError(false);
-      setTranslatedWorlds([]);
-      const values = await Promise.all(worlds.map(async (world) => {
-        const translated = await translateCachedObject(world.id, null, locale, {
-          title: world.title,
-          premise: world.premise,
-        });
-        return {
-          ...world,
-          title: typeof translated.title === "string" ? translated.title : world.title,
-          premise: typeof translated.premise === "string" ? translated.premise : world.premise,
-        };
-      }));
-      if (active) setTranslatedWorlds(values);
-    };
-    if (worlds.length) {
-      void translateAll().catch((cause: unknown) => {
-        console.error("[home-featured] Failed to translate public worlds:", cause);
-        if (active) {
-          setTranslatedWorlds(worlds);
-          setTranslationError(true);
-        }
-      });
-    }
-    else setTranslatedWorlds([]);
-    return () => { active = false; };
-  }, [worlds, locale]);
-
   if (loading) return <div className="note">{t("common.loadingWorlds")}</div>;
   if (error) return <div className="err" role="alert">{t("home.worldsError")}</div>;
   if (!worlds.length) return <div className="note">{t("home.noFeatured")}</div>;
 
-  const displayWorlds = translatedWorlds.length === worlds.length ? translatedWorlds : worlds;
+  const displayWorlds = translatedWorlds;
   const worldsWithCovers = assignUniqueCoverImages(displayWorlds);
 
   return (
     <>
-      {translationError && <p className="hint" role="status">{t("home.translationError")}</p>}
       <div className="grid home-featured-grid">
         {worldsWithCovers.map((world) => {
         const worldNodes = nodes.filter((node) => node.world_id === world.id);

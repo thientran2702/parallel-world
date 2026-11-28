@@ -57,13 +57,18 @@ export function getGeminiErrorDetail(error: unknown): string {
   return String(error).slice(0, 1000);
 }
 
-export async function generateGeminiJson(apiKey: string, contents: string, systemInstruction: string): Promise<{ text: string; model: string }> {
+export async function generateGeminiJson(
+  apiKey: string,
+  contents: string,
+  systemInstruction: string,
+  options: { maxOutputTokens?: number } = {},
+): Promise<{ text: string; model: string }> {
   const requestBody = {
     systemInstruction: { parts: [{ text: systemInstruction }] },
     contents: [{ parts: [{ text: contents }] }],
     generationConfig: {
       responseMimeType: "application/json",
-      maxOutputTokens: 1200,
+      maxOutputTokens: options.maxOutputTokens ?? 1200,
       thinkingConfig: { thinkingBudget: 0 },
     },
   };

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useI18n } from "@/components/I18n";
 import EndingCard, { type EndingCardData } from "@/components/EndingCard";
-import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { getWorldContentLocale, translateClient } from "@/lib/translateClient";
 import ContextualCover from "@/components/ContextualCover";
 
 interface WorldRow {
@@ -205,11 +205,12 @@ export default function PlayWorldPage() {
     if (!world) return;
     const applyTranslations = async () => {
       try {
-        const worldContent = await translateCachedObject(worldId, null, locale, {
+        const sourceLocale = getWorldContentLocale(world.rules);
+        const worldContent = await translateClient(locale, {
           title: world.title,
           premise: world.premise,
           rules: world.rules,
-        });
+        }, { sourceLocale });
         if (!active) return;
         setTranslatedWorld({
           ...world,
@@ -218,15 +219,21 @@ export default function PlayWorldPage() {
           rules: worldContent.rules ?? world.rules,
         });
 
-        const nextNodes = await Promise.all(nodes.map(async (node) => {
-          const content = await translateCachedObject(worldId, node.id, locale, {
+        const nodeContent = Object.fromEntries(nodes.map((node) => [
+          node.id,
+          {
             action_taken: node.action_taken ?? "",
             narrative: node.narrative ?? "",
             meme_caption: node.meme_data && typeof node.meme_data === "object"
               ? (node.meme_data as { caption?: unknown }).caption ?? ""
               : "",
             next_cards: node.next_cards ?? [],
-          });
+            ending_data: node.ending_data ?? {},
+          },
+        ]));
+        const translatedContent = await translateClient(locale, nodeContent, { sourceLocale });
+        const nextNodes = nodes.map((node) => {
+          const content = translatedContent[node.id];
           return {
             ...node,
             action_taken: typeof content.action_taken === "string" ? content.action_taken : node.action_taken,
@@ -235,8 +242,9 @@ export default function PlayWorldPage() {
               ? { ...(node.meme_data && typeof node.meme_data === "object" ? node.meme_data as object : {}), caption: content.meme_caption }
               : node.meme_data,
             next_cards: content.next_cards ?? node.next_cards,
+            ending_data: content.ending_data ?? node.ending_data,
           } as NodeRow;
-        }));
+        });
         if (active) setTranslatedNodes(nextNodes);
       } catch {
         if (active) {
@@ -294,17 +302,14 @@ export default function PlayWorldPage() {
         body: JSON.stringify({ world_id: worldId, parent_id: activeNodeId, action_taken: text, language: locale }),
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        const detail = payload?.error?.message ?? `Máy chủ trả lỗi HTTP ${response.status}.`;
-        throw new Error(detail);
-      }
-      if (!payload?.node) throw new Error("Máy chủ không trả về lượt mới.");
+      if (!response.ok || !payload?.node) throw new Error(t("game.turnError"));
       const node = payload.node as NodeRow;
       setNodes((current) => [...current.filter((item) => item.id !== node.id), node]);
       setActiveNodeId(node.id);
       setFreeAction("");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("game.turnError"));
+      console.error("[play] Failed to generate turn:", caught);
+      setError(t("game.turnError"));
     } finally {
       setGenerating(false);
     }
@@ -336,7 +341,8 @@ export default function PlayWorldPage() {
       setNodes((current) => current.map((node) => node.id === activeNode.id ? data as NodeRow : node));
       setShowEnding(true);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("game.saveEndingError"));
+      console.error("[play] Failed to save ending:", caught);
+      setError(t("game.saveEndingError"));
     } finally {
       setFinalizing(false);
     }

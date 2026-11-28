@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/I18n";
-import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { getWorldContentLocale, shouldSkipTranslation, translateClient } from "@/lib/translateClient";
 
 export interface TranslatableWorld {
   id: string;
@@ -22,14 +22,23 @@ export function useTranslatedWorlds<T extends TranslatableWorld>(worlds: T[]): T
       return;
     }
     const run = async () => {
-      const batch = Object.fromEntries(worlds.map((world) => [
+      const needsTranslation = worlds.filter((world) => !shouldSkipTranslation(
+        { title: world.title, premise: world.premise, rules: world.rules },
+        locale,
+        getWorldContentLocale(world.rules),
+      ));
+      if (!needsTranslation.length) {
+        if (active) setTranslated(worlds);
+        return;
+      }
+      const batch = Object.fromEntries(needsTranslation.map((world) => [
         world.id,
         { title: world.title, premise: world.premise, rules: world.rules ?? null },
       ]));
       try {
-        const batchKey = `batch:${worlds.map((world) => world.id).join("|")}`;
-        const content = await translateCachedObject(batchKey, null, locale, batch);
+        const content = await translateClient(locale, batch, { skipSameLanguage: false });
         const values = worlds.map((world) => {
+          if (!needsTranslation.some((item) => item.id === world.id)) return world;
           const translated = content[world.id] as Record<string, unknown> | undefined;
           return {
             ...world,

@@ -20,7 +20,7 @@ export const ja: Messages = {
   "home.root": "元の時間軸", "home.branchA": "分岐 A", "home.branchB": "分岐 B", "home.preview.branchA": "永遠の夜明けの世界", "home.preview.branchB": "夜が記憶になる",
   "home.spotlightLabel": "今日のヒント", "home.dailyCta": "この仮定を試す →", "home.howLabel": "物語を始めよう", "home.stepsTitle": "3 ステップで歴史を作る",
   "home.step1": "最初の仮定を決める", "home.step2": "介入カードを選ぶ", "home.step3": "分岐して結末を迎える",
-  "home.worldsLabel": "世界を探索", "home.worldsTitle": "注目の世界", "home.openGame": "世界に入る", "home.noFeatured": "公開されている世界はまだありません。", "home.worldsError": "注目の世界を読み込めませんでした。後でもう一度お試しください。", "home.translationError": "世界の詳細を翻訳できませんでした。原文を表示しています。",
+  "home.worldsLabel": "世界を探索", "home.worldsTitle": "注目の世界", "home.openGame": "世界に入る", "home.noFeatured": "公開されている世界はまだありません。", "home.worldsError": "注目の世界を読み込めませんでした。後でもう一度お試しください。",
   "daily.0": "もし睡眠が任意だったら？", "daily.1": "もしすべての都市が毎日自分たちの法律を投票で決めたら？", "daily.2": "もし記憶を取引できたら？",
   "surprise.0": "もし毎週日曜日に重力が消えたら？", "surprise.1": "もし都市が動物の群れのように移動できたら？", "surprise.2": "もしあなたの影が証言できたら？", "surprise.3": "もしインターネットに物理的な場所があったら？", "surprise.4": "もし北の地では時間が逆に流れていたら？", "surprise.5": "もし誰もが未来の記憶をひとつ聞けたら？", "surprise.6": "もし一晩ですべての海が淡水になったら？", "surprise.7": "もし街全体で夢を共有できたら？", "surprise.8": "もし嘘をつくたびに天気が変わったら？", "surprise.9": "もし氷の下に第二の地球が見つかったら？",
   "create.kicker": "世界デザインスタジオ", "create.title": "世界を創る", "create.sub": "現実の仕組みを変える変数をひとつ設定しましょう。",

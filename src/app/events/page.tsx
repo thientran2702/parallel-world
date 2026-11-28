@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@/components/I18n";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
-import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { translateClient } from "@/lib/translateClient";
 import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
 import { isWorldPublic } from "@/lib/worldVisibility";
@@ -67,21 +67,22 @@ export default function Events() {
   useEffect(() => {
     let active = true;
     const run = async () => {
-      const values = await Promise.all(nodes.map(async (node) => {
-        const translated = await translateCachedObject(node.world_id, node.id, locale, {
-          narrative: node.narrative ?? "",
-        });
-        return {
-          ...node,
-          narrative: typeof translated.narrative === "string" ? translated.narrative : node.narrative,
-        };
+      const eventNodes = worlds.map((world) =>
+        nodes.find((node) => node.world_id === world.id && node.parent_id === null) ??
+        nodes.find((node) => node.world_id === world.id),
+      ).filter((node): node is NodeRow => !!node);
+      const content = Object.fromEntries(eventNodes.map((node) => [node.id, { narrative: node.narrative ?? "" }]));
+      const translated = await translateClient(locale, content, { skipSameLanguage: false });
+      const values = eventNodes.map((node) => ({
+        ...node,
+        narrative: typeof translated[node.id]?.narrative === "string" ? translated[node.id].narrative : node.narrative,
       }));
       if (active) setTranslatedNodes(values);
     };
-    if (nodes.length) void run();
+    if (nodes.length && worlds.length) void run();
     else setTranslatedNodes([]);
     return () => { active = false; };
-  }, [nodes, locale]);
+  }, [nodes, worlds, locale]);
   const sourceNodes = translatedNodes.length ? translatedNodes : nodes;
   const eventWorldCards = assignUniqueCoverImages(displayWorlds.map((world) => {
     const node = sourceNodes.find((item) => item.world_id === world.id && item.parent_id === null) ??

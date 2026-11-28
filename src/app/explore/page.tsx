@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useI18n } from "@/components/I18n";
-import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
 import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
 import { isWorldPublic } from "@/lib/worldVisibility";
@@ -24,10 +24,9 @@ interface TimelineNode {
 }
 
 export default function ExplorePage() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [worlds, setWorlds] = useState<SupabaseWorld[]>([]);
   const [nodes, setNodes] = useState<TimelineNode[]>([]);
-  const [translatedWorlds, setTranslatedWorlds] = useState<SupabaseWorld[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -49,28 +48,7 @@ export default function ExplorePage() {
     return () => { active = false; };
   }, [t]);
 
-  useEffect(() => {
-    let active = true;
-    const translateAll = async () => {
-      const values = await Promise.all(worlds.map(async (world) => {
-        const translated = await translateCachedObject(world.id, null, locale, {
-          title: world.title,
-          premise: world.premise,
-        });
-        return {
-          ...world,
-          title: typeof translated.title === "string" ? translated.title : world.title,
-          premise: typeof translated.premise === "string" ? translated.premise : world.premise,
-        };
-      }));
-      if (active) setTranslatedWorlds(values);
-    };
-    if (worlds.length) void translateAll();
-    else setTranslatedWorlds([]);
-    return () => { active = false; };
-  }, [worlds, locale]);
-
-  const displayWorlds = translatedWorlds.length ? translatedWorlds : worlds;
+  const displayWorlds = useTranslatedWorlds(worlds);
   const worldsWithCovers = assignUniqueCoverImages(displayWorlds);
   const forkCount = (worldId: string) => nodes.filter((node) => node.world_id === worldId && node.parent_id !== null).length;
   const popularWorlds = [...worldsWithCovers].sort((a, b) => forkCount(b.id) - forkCount(a.id) || b.created_at.localeCompare(a.created_at)).slice(0, 8);

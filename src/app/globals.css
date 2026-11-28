@@ -112,7 +112,7 @@ nav .lang{width:auto;min-width:112px;margin-left:auto;padding:9px 10px;min-heigh
 .explore-card-body .btn{text-align:center}
 .supabase-world-cover{background-size:cover;background-position:center;background-repeat:no-repeat}
 
-.language-welcome-backdrop{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:20px;background:rgba(3,5,15,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:1;transition:opacity .24s ease}
+.language-welcome-backdrop{position:fixed;z-index:50;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,23,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:1;transition:opacity .24s ease}
 .language-welcome-backdrop.closing{opacity:0}
 .language-welcome-dialog{width:min(540px,100%);border:1px solid rgba(167,139,250,.48);border-radius:24px;padding:clamp(24px,6vw,40px);background:radial-gradient(circle at 90% 0%,rgba(104,228,238,.13),transparent 38%),linear-gradient(155deg,#171936,#090b1a 72%);box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 52px rgba(139,92,246,.16);transform:translateY(0);transition:transform .24s ease}
 .closing .language-welcome-dialog{transform:translateY(8px)}
