@@ -8,6 +8,7 @@ import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
 import { translateCachedObject } from "@/lib/i18n/translationCache";
 import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
+import { isWorldPublic } from "@/lib/worldVisibility";
 
 interface WorldRow {
   id: string;
@@ -54,7 +55,7 @@ export default function Events() {
       if (!active) return;
       if (worldResult.error || nodeResult.error) setError(t("events.loadError"));
       else {
-        setWorlds((worldResult.data ?? []) as WorldRow[]);
+        setWorlds(((worldResult.data ?? []) as WorldRow[]).filter((world) => isWorldPublic(world.rules)));
         setNodes((nodeResult.data ?? []) as NodeRow[]);
       }
       setLoading(false);

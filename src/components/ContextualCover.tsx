@@ -28,7 +28,9 @@ export default function ContextualCover({
   const theme = getContextualCoverTheme({ title, description, premise, genre, tone, existingUrl, id, locked_rules, rules });
   const fallback = COVER_GRADIENTS[theme];
   const src = useMemo(
-    () => imageUrl || getContextualCoverImage({ title, description, premise, genre, tone, existingUrl, id, locked_rules, rules }),
+    () => imageUrl || (typeof existingUrl === "string" && existingUrl.trim()
+      ? existingUrl
+      : getContextualCoverImage({ title, description, premise, genre, tone, existingUrl, id, locked_rules, rules })),
     [imageUrl, title, description, premise, genre, tone, existingUrl, id, locked_rules, rules],
   );
   const [failed, setFailed] = useState(false);

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { LOCALES } from "../i18n/locales";
 
 export const CATEGORIES = ["Fantasy", "Science Fiction", "Horror", "Dystopian", "Mystery", "Realistic", "Surreal"] as const;
-export const TONES = ["Dark", "Whimsical", "Hopeful", "Gritty"] as const;
+export const TONES = ["Dark", "Whimsical", "Hopeful", "Grim"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export type Tone = (typeof TONES)[number];
 

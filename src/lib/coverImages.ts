@@ -19,6 +19,7 @@ export interface CoverContext {
   genre?: unknown;
   tone?: unknown;
   existingUrl?: unknown;
+  cover_image_url?: unknown;
   id?: unknown;
   locked_rules?: unknown;
   rules?: unknown;
@@ -214,14 +215,21 @@ export function assignUniqueCoverImages<T extends CoverContext>(
   return items.map((item, itemIndex) => {
     const theme = getContextualCoverTheme(item);
     const themeImages = COVER_IMAGES[theme];
+    const savedImage = typeof item.existingUrl === "string" && item.existingUrl.trim()
+      ? item.existingUrl
+      : typeof item.cover_image_url === "string" && item.cover_image_url.trim()
+        ? item.cover_image_url
+        : "";
+    const preferredImage = savedImage || getContextualCoverImage(item);
     const seed = valueText(item.id) || `${valueText(item.title)}-${itemIndex}`;
     const start = stableIndex(seed, themeImages.length);
     const candidates = [
+      preferredImage,
       ...themeImages.slice(start),
       ...themeImages.slice(0, start),
       ...allImages,
     ];
-    let coverImageUrl = candidates.find((candidate) => !used.has(candidate));
+    let coverImageUrl = candidates.find((candidate) => candidate && !used.has(candidate));
 
     if (!coverImageUrl) {
       coverImageUrl = `${themeImages[start]}&pw-card=${encodeURIComponent(seed)}-${itemIndex}`;

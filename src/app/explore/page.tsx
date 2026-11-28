@@ -7,6 +7,7 @@ import { useI18n } from "@/components/I18n";
 import { translateCachedObject } from "@/lib/i18n/translationCache";
 import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
+import { isWorldPublic } from "@/lib/worldVisibility";
 
 interface SupabaseWorld {
   id: string;
@@ -40,7 +41,7 @@ export default function ExplorePage() {
       if (!active) return;
       if (worldResult.error || nodeResult.error) setError(t("common.retry"));
       else {
-        setWorlds((worldResult.data ?? []) as SupabaseWorld[]);
+        setWorlds(((worldResult.data ?? []) as SupabaseWorld[]).filter((world) => isWorldPublic(world.rules)));
         setNodes((nodeResult.data ?? []) as TimelineNode[]);
       }
       setLoading(false);
@@ -97,7 +98,7 @@ export default function ExplorePage() {
             <h2 className="line-clamp-2">{world.title}</h2>
             <p className="line-clamp-3">{world.premise}</p>
             <Link className="btn p" href={`/play/${world.id}`}>
-              {t("common.explore")} <span aria-hidden="true">→</span>
+              {t("common.enterWorld")} <span aria-hidden="true">→</span>
             </Link>
           </div>
         </article>

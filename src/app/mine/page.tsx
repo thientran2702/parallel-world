@@ -7,6 +7,8 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
 import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
+import { getCreatedWorldIds } from "@/lib/client/createdWorlds";
+import { isWorldPublic } from "@/lib/worldVisibility";
 
 interface WorldRow {
   id: string;
@@ -31,11 +33,13 @@ export default function Mine() {
   const { t, num } = useI18n();
   const [worlds, setWorlds] = useState<WorldRow[]>([]);
   const [nodes, setNodes] = useState<NodeRow[]>([]);
+  const [createdWorldIds, setCreatedWorldIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
+    setCreatedWorldIds(getCreatedWorldIds());
     const supabase = getSupabaseClient();
     Promise.all([
       supabase.from("worlds").select("id,title,premise,rules,cover_image_url,created_at").order("created_at", { ascending: false }),
@@ -55,10 +59,15 @@ export default function Mine() {
 
   const joinedWorldIds = new Set(nodes.map((node) => node.world_id));
   const displayWorlds = useTranslatedWorlds(worlds);
-  const joinedWorlds = displayWorlds.filter((world) => joinedWorldIds.has(world.id));
-  const allWorldCards = assignUniqueCoverImages([...displayWorlds, ...joinedWorlds]);
-  const createdWorldCards = allWorldCards.slice(0, displayWorlds.length);
-  const joinedWorldCards = allWorldCards.slice(displayWorlds.length);
+  const createdWorldIdSet = new Set(createdWorldIds);
+  const publicWorldIdSet = new Set(worlds.filter((world) => isWorldPublic(world.rules)).map((world) => world.id));
+  const createdWorlds = displayWorlds.filter((world) => createdWorldIdSet.has(world.id));
+  const joinedWorlds = displayWorlds.filter((world) =>
+    joinedWorldIds.has(world.id) && !createdWorldIdSet.has(world.id) && publicWorldIdSet.has(world.id)
+  );
+  const allWorldCards = assignUniqueCoverImages([...createdWorlds, ...joinedWorlds]);
+  const createdWorldCards = allWorldCards.slice(0, createdWorlds.length);
+  const joinedWorldCards = allWorldCards.slice(createdWorlds.length);
 
   if (loading) return (
     <>
@@ -75,7 +84,7 @@ export default function Mine() {
       {error && <div className="err">{error}</div>}
 
       <h2>{t("mine.created")}</h2>
-      {displayWorlds.length ? (
+      {createdWorlds.length ? (
         <div className="grid world-grid">
           {createdWorldCards.map((world) => (
             <article className="card world-grid-card" key={world.id}>

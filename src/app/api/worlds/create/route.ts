@@ -19,13 +19,14 @@ const BodySchema = z.object({
   genre: z.enum(CATEGORIES),
   tones: z.array(z.enum(TONES)).max(4).default([]),
   language: z.enum(LOCALES).default("vi"),
+  visibility: z.enum(["public", "private"]).default("public"),
 });
 
 const GeneratedWorldSchema = z.object({
   title: z.string().trim().min(1).max(60),
   description: z.string().trim().min(1).max(300),
   immutable_rule: z.string().trim().min(1).max(500),
-  locked_rules: z.array(z.string().trim().min(1).max(500)).length(3).optional(),
+  locked_rules: z.array(z.string().trim().min(1).max(500)).length(3),
   opening_context: z.string().trim().min(1).max(2000),
   next_cards: z.array(z.object({
     id: z.string().trim().min(1).max(40),
@@ -111,32 +112,26 @@ export async function POST(req: Request): Promise<Response> {
       const rawWorld = parsedJson as Record<string, unknown>;
       const cardObject = (value: unknown, index: number) => {
         if (!value || typeof value !== "object") {
-          return {
-            id: `card_${index + 1}`,
-            title: index === 0 ? "Quan sát" : index === 1 ? "Thích nghi" : "Hành động",
-            description: "Tìm cách phản ứng với thay đổi trước mắt.",
-          };
+          return { id: `card_${index + 1}`, title: "", description: "" };
         }
         const card = value as Record<string, unknown>;
         return {
           id: typeof card.id === "string" && card.id.trim() ? card.id.trim() : `card_${index + 1}`,
-          title: typeof card.title === "string" && card.title.trim() ? card.title.trim() : ["Quan sát", "Thích nghi", "Hành động"][index],
-          description: typeof card.description === "string" && card.description.trim()
-            ? card.description.trim()
-            : "Tìm cách phản ứng với thay đổi trước mắt.",
+          title: typeof card.title === "string" && card.title.trim() ? card.title.trim() : "",
+          description: typeof card.description === "string" && card.description.trim() ? card.description.trim() : "",
         };
       };
       const rawCards = Array.isArray(rawWorld.next_cards) ? rawWorld.next_cards : [];
       generated = {
         title: typeof rawWorld.title === "string" && rawWorld.title.trim()
           ? rawWorld.title.trim()
-          : "Thế giới song song",
+          : "",
         description: typeof rawWorld.description === "string" && rawWorld.description.trim()
           ? rawWorld.description.trim()
-          : parsed.data.question,
+          : "",
         immutable_rule: typeof rawWorld.immutable_rule === "string" && rawWorld.immutable_rule.trim()
           ? rawWorld.immutable_rule.trim()
-          : "Quy luật nền không được thay đổi.",
+          : "",
         locked_rules: (() => {
           const values = Array.isArray(rawWorld.locked_rules) ? rawWorld.locked_rules : [];
           const toneNames = new Set(["whimsical", "dark", "hopeful", "grim", "gritty", "fantasy", "science fiction", "horror", "dystopian", "mystery", "realistic", "surreal"]);
@@ -145,12 +140,11 @@ export async function POST(req: Request): Promise<Response> {
             .map((value) => value.trim())
             .filter((value) => value && !toneNames.has(value.toLowerCase()))
             .slice(0, 3);
-          while (cleaned.length < 3) cleaned.push("Cấu trúc xã hội và vật lý phải duy trì sự nhất quán.");
           return cleaned;
         })(),
         opening_context: typeof rawWorld.opening_context === "string" && rawWorld.opening_context.trim()
           ? rawWorld.opening_context.trim()
-          : parsed.data.question,
+          : "",
         next_cards: [0, 1, 2].map((index) => cardObject(rawCards[index], index)),
       };
     } catch (error) {
@@ -167,26 +161,20 @@ export async function POST(req: Request): Promise<Response> {
     const worldId = crypto.randomUUID();
     const now = new Date().toISOString();
     const coverImageUrl = getContextualCoverImage({
-      title: world.title,
-      description: `${world.description} ${world.immutable_rule} ${world.locked_rules?.join(" ") ?? ""}`,
+      title: parsed.data.question,
+      description: parsed.data.question,
       premise: parsed.data.question,
       genre: parsed.data.genre,
       tone: parsed.data.tones.join(", "),
-      locked_rules: world.locked_rules,
-      existingUrl: null,
-      id: worldId,
     });
     const rules = {
       immutable_rule: world.immutable_rule,
-      locked_rules: world.locked_rules ?? [
-        "Cấu trúc xã hội phải duy trì sự nhất quán.",
-        "Quy luật vật lý không được tự nhiên thay đổi.",
-        "Con người phải tuân theo hệ quả của thế giới.",
-      ],
+      locked_rules: world.locked_rules,
       opening_context: world.opening_context,
       genre: parsed.data.genre,
       tones: parsed.data.tones,
       language: parsed.data.language,
+      visibility: parsed.data.visibility,
       description: world.description,
       question: parsed.data.question,
     };
@@ -215,7 +203,13 @@ export async function POST(req: Request): Promise<Response> {
         world_id: worldId,
         parent_id: null,
         turn_number: 1,
-        action_taken: "Khởi tạo thế giới",
+        action_taken: ({
+          en: "Initialize world",
+          vi: "Khởi tạo thế giới",
+          zh: "初始化世界",
+          ja: "世界を初期化",
+          ko: "세계 초기화",
+        } as const)[parsed.data.language],
         narrative: world.opening_context,
         stats: { order: 50, trust: 50, chaos: 30 },
         is_paradox: false,

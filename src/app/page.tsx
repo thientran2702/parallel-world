@@ -6,6 +6,7 @@ import ContextualCover from "@/components/ContextualCover";
 import { assignUniqueCoverImages } from "@/lib/coverImages";
 import { getSupabaseClient } from "@/lib/supabase";
 import { translateCachedObject } from "@/lib/i18n/translationCache";
+import { isWorldPublic } from "@/lib/worldVisibility";
 
 interface PublicWorld {
   id: string;
@@ -143,7 +144,9 @@ function FeaturedWorlds() {
         return;
       }
 
-      const latestWorlds = (worldResult.data ?? []) as PublicWorld[];
+      const latestWorlds = ((worldResult.data ?? []) as PublicWorld[])
+        .filter((world) => isWorldPublic(world.rules))
+        .slice(0, 3);
       setWorlds(latestWorlds);
       if (!latestWorlds.length) {
         setLoading(false);

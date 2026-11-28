@@ -233,7 +233,7 @@ main .grid.world-grid,
 .contextual-cover-content{position:relative;z-index:2;width:100%}
 
 /* Restore the original Phase 1.1 Discover layout and card proportions. */
-main{max-width:1120px}
+main{max-width:1248px}
 nav{gap:4px;padding-left:18px;padding-right:18px;background:rgba(7,10,24,.92)}
 .hero{display:block;min-height:0;padding:56px 0 40px;isolation:auto}
 .hero h1{max-width:none;font-size:clamp(40px,8vw,88px);letter-spacing:-.02em;line-height:1.1;text-wrap:auto}
@@ -321,3 +321,51 @@ nav{gap:4px;padding-left:18px;padding-right:18px;background:rgba(7,10,24,.92)}
 @media(max-width:760px){.home-page{max-width:620px}.home-hero{grid-template-columns:1fr;padding:40px 0 27px}.home-hero-copy{max-width:none}.home-hero h1{font-size:clamp(36px,9vw,44px)}.home-hero-copy>p{max-width:560px}.home-preview-card{max-width:580px}.home-spotlight{align-items:flex-start;flex-direction:column;margin-bottom:35px;padding:18px}.home-spotlight-link{width:100%;text-align:center}.home-steps-section,.home-worlds-section{margin-bottom:38px}.home-steps{grid-template-columns:1fr;gap:9px}.home-step-card{min-height:0;padding:14px 16px}.home-step-number{margin-bottom:6px}.home-step-card h3{max-width:100%}.home-step-arrow{top:50%;right:16px}.home-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.home-badge{font-size:8px;letter-spacing:.09em}.home-preview-heading{gap:9px}.home-preview-heading h2{font-size:14px}.home-preview-overline{font-size:9px}.home-live-indicator{font-size:8px}.home-metrics{gap:8px}.home-metric>div:first-child{font-size:9px}.home-timeline-branches{gap:8px}.home-timeline-branch{padding:9px 8px}.home-timeline-branch>b{font-size:10px}.home-featured-grid{grid-template-columns:1fr}.home-world-card .cov{height:190px}}
 @media(prefers-reduced-motion:reduce){.home-cta,.home-spotlight-link,.home-world-card{transition:none}}
+
+.create-page{max-width:1152px;margin:0 auto}
+.create-heading{padding:24px 0 22px}
+.create-heading h1{font-size:clamp(32px,4vw,42px);font-weight:750;letter-spacing:-.04em}
+.create-heading>p{margin:10px 0 0;color:var(--mut);font-size:15px}
+.create-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);align-items:start;gap:22px}
+.create-form-panel,.create-blueprint{border:1px solid rgba(148,163,184,.17);border-radius:20px;background:rgba(15,23,42,.66);backdrop-filter:blur(20px);box-shadow:0 20px 55px rgba(0,0,0,.2)}
+.create-form-panel{padding:clamp(20px,3vw,32px)}
+.create-field-label{display:block;margin:0 0 8px;color:#e5e7f6;font-size:13px;font-weight:700}
+.create-form-panel textarea{min-height:112px;resize:vertical;border-color:rgba(148,163,184,.25);background:rgba(2,6,23,.68);line-height:1.55}
+.create-input-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 20px;color:var(--mut);font-size:12px}
+.create-surprise{padding:8px 12px;border-color:rgba(167,139,250,.35);color:#e7ddff;font-size:12px}
+.create-suggestions{margin:0 0 22px}
+.create-suggestion-list{display:grid;gap:8px}
+.create-suggestion{width:100%;padding:10px 12px;border:1px solid rgba(148,163,184,.14);border-radius:10px;background:rgba(148,163,184,.055);color:#c7cbe0;text-align:left;font:500 12px/1.5 var(--font-be-vietnam-pro),sans-serif;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.create-suggestion:hover:not(:disabled){border-color:rgba(104,228,238,.4);background:rgba(104,228,238,.07)}
+.create-options{display:grid;gap:20px}
+.create-options fieldset{min-width:0;margin:0;padding:0;border:0}
+.create-option{padding:8px 12px;border-color:rgba(148,163,184,.2);font-size:12px}
+.create-option.on{border-color:rgba(104,228,238,.7);background:rgba(104,228,238,.12);color:#b4f4fa;box-shadow:0 0 0 1px rgba(104,228,238,.18),0 0 18px rgba(104,228,238,.08)}
+.create-visibility{margin-top:22px;padding-top:18px;border-top:1px solid rgba(148,163,184,.12)}
+.create-visibility-switch{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(2,6,23,.45);color:var(--ink);font:600 13px var(--font-be-vietnam-pro),sans-serif;text-align:left;cursor:pointer}
+.create-visibility-switch i{position:relative;flex:0 0 38px;height:22px;border-radius:99px;background:#475569;transition:background .18s ease}
+.create-visibility-switch i:after{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;content:"";transition:transform .18s ease}
+.create-visibility-switch.is-public i{background:#7c3aed}
+.create-visibility-switch.is-public i:after{transform:translateX(16px)}
+.create-private-note{margin:8px 0 0;color:#aab1cc;font-size:12px;line-height:1.5}
+.create-submit{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:9px;margin-top:8px}
+.create-blueprint{position:sticky;top:84px;overflow:hidden;padding:clamp(18px,2.4vw,25px)}
+.create-blueprint-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.create-blueprint-heading h2{margin:0;font-size:20px}
+.create-blueprint .home-live-indicator{flex:0 0 auto}
+.create-blueprint-cover{height:clamp(190px,24vw,280px);display:flex;align-items:flex-end;padding:18px;border:1px solid rgba(167,139,250,.18);border-radius:15px;background:linear-gradient(135deg,#171333,#18354a)}
+.create-blueprint-cover .contextual-cover-shade{background:linear-gradient(to top,rgba(4,6,17,.92),rgba(4,6,17,.04) 78%)}
+.create-blueprint-cover b{position:relative;z-index:2;color:#fff;font-size:21px;line-height:1.25}
+.create-blueprint-traits{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.create-blueprint-traits span{padding:4px 9px;border:1px solid rgba(167,139,250,.25);border-radius:99px;background:rgba(139,92,246,.08);color:#d5c9ff;font-size:10px;font-weight:650}
+.create-blueprint-premise{min-height:40px;margin:8px 0 17px;color:#b8bfd5;font-size:13px;line-height:1.6}
+.create-blueprint-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.create-blueprint-metric>div:first-child{display:flex;justify-content:space-between;gap:4px;color:#aab1cc;font-size:10px}
+.create-blueprint-metric b{color:#edf0ff;font-size:10px}
+.create-blueprint-metric .home-metric-track{height:5px;margin-top:7px}
+@media(max-width:850px){.create-layout{grid-template-columns:1fr}.create-blueprint{position:static;grid-row:1}.create-blueprint-cover{height:230px}}
+@media(max-width:520px){.create-heading{padding-top:12px}.create-layout{gap:14px}.create-form-panel{padding:19px}.create-blueprint-metrics{gap:8px}.create-blueprint-cover{height:195px}}
+@media(prefers-reduced-motion:reduce){.create-suggestion,.create-visibility-switch i,.create-visibility-switch i:after{transition:none}}
+
+main#app .card,main#app .explore-card{border:1px solid rgba(148,163,184,.17);border-radius:16px;background:linear-gradient(155deg,rgba(15,23,42,.78),rgba(12,16,34,.92));box-shadow:0 14px 36px rgba(0,0,0,.2);backdrop-filter:blur(16px)}
+main#app .create-form-panel,main#app .create-blueprint{border-radius:16px}
