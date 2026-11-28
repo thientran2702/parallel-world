@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 export const ja: Messages = {
   "nav.main": "メインナビゲーション", "nav.language": "言語",
-  "nav.home": "ホーム", "nav.discover": "探索", "nav.explore": "探索", "nav.create": "世界を作る", "nav.createCta": "+ 世界を作る", "nav.mine": "マイワールド", "nav.events": "イベント", "nav.community": "コミュニティ", "nav.profile": "プロフィール",
+  "nav.home": "ホーム", "nav.discover": "探索", "nav.explore": "探索", "nav.create": "世界を作る", "nav.mine": "マイワールド", "nav.events": "イベント", "nav.community": "コミュニティ", "nav.profile": "プロフィール",
   "footer": "フェーズ {v}",
   "common.loading": "読み込み中…", "common.loadingWorlds": "世界を読み込んでいます…", "common.loadingWorld": "世界を読み込んでいます…", "common.retry": "再試行", "common.explore": "探索する",
   "common.explorers": "探索者 {n} 人", "common.forks": "分岐 {n} 件", "common.demoTag": "デモ", "common.aiGenerated": "AI 生成", "common.demoGenerated": "デモ生成",
@@ -20,7 +20,7 @@ export const ja: Messages = {
   "home.root": "元の時間軸", "home.branchA": "分岐 A", "home.branchB": "分岐 B", "home.preview.branchA": "永遠の夜明けの世界", "home.preview.branchB": "夜が記憶になる",
   "home.spotlightLabel": "今日のヒント", "home.dailyCta": "この仮定を試す →", "home.howLabel": "物語を始めよう", "home.stepsTitle": "3 ステップで歴史を作る",
   "home.step1": "最初の仮定を決める", "home.step2": "介入カードを選ぶ", "home.step3": "分岐して結末を迎える",
-  "home.worldsLabel": "世界を探索", "home.worldsTitle": "注目の世界", "home.openGame": "ゲームを始める",
+  "home.worldsLabel": "世界を探索", "home.worldsTitle": "注目の世界", "home.openGame": "ゲームを始める", "home.noFeatured": "公開されている世界はまだありません。", "home.worldsError": "注目の世界を読み込めませんでした。後でもう一度お試しください。", "home.translationError": "世界の詳細を翻訳できませんでした。原文を表示しています。",
   "daily.0": "もし睡眠が任意だったら？", "daily.1": "もしすべての都市が毎日自分たちの法律を投票で決めたら？", "daily.2": "もし記憶を取引できたら？",
   "surprise.0": "もし毎週日曜日に重力が消えたら？", "surprise.1": "もし都市が動物の群れのように移動できたら？", "surprise.2": "もしあなたの影が証言できたら？", "surprise.3": "もしインターネットに物理的な場所があったら？", "surprise.4": "もし北の地では時間が逆に流れていたら？",
   "create.title": "世界を作る", "create.sub": "「もしも」の質問をひとつ入力してください。",

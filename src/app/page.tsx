@@ -1,19 +1,30 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/components/I18n";
-import { Skeleton } from "@/components/States";
-import { WorldGrid } from "@/components/WorldCard";
-import { useAppState } from "@/lib/client/useAppState";
+import ContextualCover from "@/components/ContextualCover";
+import { assignUniqueCoverImages } from "@/lib/coverImages";
+import { getSupabaseClient } from "@/lib/supabase";
+import { translateCachedObject } from "@/lib/i18n/translationCache";
+
+interface PublicWorld {
+  id: string;
+  title: string;
+  premise: string;
+  cover_image_url: string | null;
+  created_at: string;
+  rules?: unknown;
+}
+
+interface TimelineNode {
+  world_id: string;
+  parent_id: string | null;
+}
 
 export default function Discover() {
-  const s = useAppState(), { t } = useI18n();
-  if (!s) return <Skeleton label={t("common.loadingWorlds")} />;
+  const { t } = useI18n();
 
   const day = t(`daily.${new Date().getDate() % 3}`);
-  const featured = [...s.worlds]
-    .filter((world) => world.id !== "w-veritas")
-    .sort((a, b) => b.explorers - a.explorers)
-    .slice(0, 3);
 
   return (
     <div className="home-page">
@@ -100,8 +111,142 @@ export default function Discover() {
           <span className="home-section-kicker">{t("home.worldsLabel")}</span>
           <h2 id="home-worlds-title">{t("home.worldsTitle")}</h2>
         </div>
-        <WorldGrid worlds={featured} play className="home-featured-grid" />
+        <FeaturedWorlds />
       </section>
     </div>
+  );
+}
+
+function FeaturedWorlds() {
+  const { t, locale, num } = useI18n();
+  const [worlds, setWorlds] = useState<PublicWorld[]>([]);
+  const [nodes, setNodes] = useState<TimelineNode[]>([]);
+  const [translatedWorlds, setTranslatedWorlds] = useState<PublicWorld[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [translationError, setTranslationError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const supabase = getSupabaseClient();
+      const worldResult = await supabase
+        .from("worlds")
+        .select("id,title,premise,rules,cover_image_url,created_at")
+        .order("created_at", { ascending: false })
+        .limit(3);
+
+      if (!active) return;
+      if (worldResult.error) {
+        setError(true);
+        setLoading(false);
+        return;
+      }
+
+      const latestWorlds = (worldResult.data ?? []) as PublicWorld[];
+      setWorlds(latestWorlds);
+      if (!latestWorlds.length) {
+        setLoading(false);
+        return;
+      }
+
+      const nodeResult = await supabase
+        .from("timeline_nodes")
+        .select("world_id,parent_id")
+        .in("world_id", latestWorlds.map((world) => world.id));
+
+      if (!active) return;
+      if (nodeResult.error) setError(true);
+      else setNodes((nodeResult.data ?? []) as TimelineNode[]);
+      setLoading(false);
+    };
+
+    void load().catch((cause: unknown) => {
+      console.error("[home-featured] Failed to load public worlds:", cause);
+      if (active) {
+        setError(true);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const translateAll = async () => {
+      setTranslationError(false);
+      setTranslatedWorlds([]);
+      const values = await Promise.all(worlds.map(async (world) => {
+        const translated = await translateCachedObject(world.id, null, locale, {
+          title: world.title,
+          premise: world.premise,
+        });
+        return {
+          ...world,
+          title: typeof translated.title === "string" ? translated.title : world.title,
+          premise: typeof translated.premise === "string" ? translated.premise : world.premise,
+        };
+      }));
+      if (active) setTranslatedWorlds(values);
+    };
+    if (worlds.length) {
+      void translateAll().catch((cause: unknown) => {
+        console.error("[home-featured] Failed to translate public worlds:", cause);
+        if (active) {
+          setTranslatedWorlds(worlds);
+          setTranslationError(true);
+        }
+      });
+    }
+    else setTranslatedWorlds([]);
+    return () => { active = false; };
+  }, [worlds, locale]);
+
+  if (loading) return <div className="note">{t("common.loadingWorlds")}</div>;
+  if (error) return <div className="err" role="alert">{t("home.worldsError")}</div>;
+  if (!worlds.length) return <div className="note">{t("home.noFeatured")}</div>;
+
+  const displayWorlds = translatedWorlds.length === worlds.length ? translatedWorlds : worlds;
+  const worldsWithCovers = assignUniqueCoverImages(displayWorlds);
+
+  return (
+    <>
+      {translationError && <p className="hint" role="status">{t("home.translationError")}</p>}
+      <div className="grid home-featured-grid">
+        {worldsWithCovers.map((world) => {
+        const worldNodes = nodes.filter((node) => node.world_id === world.id);
+        const turns = worldNodes.length;
+        const forks = worldNodes.filter((node) => node.parent_id !== null).length;
+        const rules = world.rules && typeof world.rules === "object" ? world.rules as Record<string, unknown> : {};
+          return (
+            <article className="card home-world-card" key={world.id}>
+            <ContextualCover
+              title={world.title}
+              description={world.premise}
+              premise={world.premise}
+              existingUrl={world.cover_image_url}
+              id={world.id}
+              rules={world.rules}
+              genre={rules.genre}
+              tone={rules.tone ?? rules.tones}
+              locked_rules={rules.locked_rules}
+              className="cov"
+              imageUrl={world.coverImageUrl}
+            >
+              <b>{world.title}</b>
+            </ContextualCover>
+            <div className="cb">
+              <p lang={locale}>{world.premise}</p>
+              <div className="meta">
+                <span>{t("mine.branchCount", { n: num(turns) })}</span>
+                <span>{t("common.forks", { n: num(forks) })}</span>
+              </div>
+              <Link className="btn p" href={`/play/${world.id}`} style={{ textAlign: "center" }}>{t("home.openGame")}</Link>
+            </div>
+            </article>
+          );
+        })}
+      </div>
+    </>
   );
 }

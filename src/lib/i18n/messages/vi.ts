@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 export const vi: Messages = {
   "nav.main": "Điều hướng chính", "nav.language": "Ngôn ngữ",
-  "nav.home": "Trang chủ", "nav.discover": "Khám phá", "nav.explore": "Khám phá", "nav.create": "Tạo thế giới", "nav.createCta": "+ Tạo thế giới", "nav.mine": "Thế giới của tôi", "nav.events": "Sự kiện", "nav.community": "Cộng đồng", "nav.profile": "Hồ sơ",
+  "nav.home": "Trang chủ", "nav.discover": "Khám phá", "nav.explore": "Khám phá", "nav.create": "Tạo thế giới", "nav.mine": "Thế giới của tôi", "nav.events": "Sự kiện", "nav.community": "Cộng đồng", "nav.profile": "Hồ sơ",
   "footer": "Giai đoạn {v}",
   "common.loading": "Đang tải…", "common.loadingWorlds": "Đang tải các thế giới…", "common.loadingWorld": "Đang tải thế giới…", "common.retry": "Thử lại", "common.explore": "Khám phá",
   "common.explorers": "{n} người khám phá", "common.forks": "{n} nhánh", "common.demoTag": "bản demo", "common.aiGenerated": "do AI tạo", "common.demoGenerated": "tạo bằng bản demo",
@@ -20,7 +20,7 @@ export const vi: Messages = {
   "home.root": "Dòng thời gian gốc", "home.branchA": "NHÁNH A", "home.branchB": "NHÁNH B", "home.preview.branchA": "Thế giới bình minh bất tận", "home.preview.branchB": "Đêm tối trở thành ký ức",
   "home.spotlightLabel": "GỢI Ý HÔM NAY", "home.dailyCta": "Thử giả định này →", "home.howLabel": "BẮT ĐẦU HÀNH TRÌNH", "home.stepsTitle": "3 bước kiến tạo lịch sử",
   "home.step1": "Đặt giả định gốc", "home.step2": "Chọn thẻ can thiệp", "home.step3": "Rẽ nhánh & nhận Thẻ kết cục",
-  "home.worldsLabel": "BƯỚC VÀO ĐA VŨ TRỤ", "home.worldsTitle": "Thế giới nổi bật", "home.openGame": "Mở trò chơi",
+  "home.worldsLabel": "BƯỚC VÀO ĐA VŨ TRỤ", "home.worldsTitle": "Thế giới nổi bật", "home.openGame": "Mở trò chơi", "home.noFeatured": "Chưa có thế giới công khai nào.", "home.worldsError": "Không thể tải các thế giới nổi bật. Vui lòng thử lại sau.", "home.translationError": "Không thể dịch thông tin thế giới; đang hiển thị nội dung gốc.",
   "daily.0": "Nếu giấc ngủ là tùy chọn thì sao?", "daily.1": "Nếu mỗi thành phố bỏ phiếu về luật của mình mỗi ngày thì sao?", "daily.2": "Nếu ký ức có thể được trao đổi thì sao?",
   "surprise.0": "Nếu trọng lực tắt đi vào mỗi Chủ nhật thì sao?", "surprise.1": "Nếu các thành phố có thể di cư như đàn thú thì sao?", "surprise.2": "Nếu cái bóng của bạn có thể làm chứng thì sao?", "surprise.3": "Nếu internet có một vị trí vật lý thì sao?", "surprise.4": "Nếu thời gian chạy ngược ở phía bắc thì sao?",
   "create.title": "Tạo một thế giới", "create.sub": "Đặt một câu hỏi “nếu như”.",

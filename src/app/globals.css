@@ -75,8 +75,6 @@ footer{color:var(--mut);font:500 13px Syne,sans-serif;text-align:center;padding:
 
 /* Phase 2.0.1: language selectors */
 nav .lang{width:auto;min-width:112px;margin-left:auto;padding:9px 10px;min-height:40px;font:600 14px Syne,"Trebuchet MS",sans-serif;cursor:pointer}
-.nav-create{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border:1px solid rgba(167,139,250,.42);border-radius:10px;background:linear-gradient(110deg,#8b5cf6,#6366f1);box-shadow:0 6px 20px rgba(109,83,238,.2);color:white!important;font:700 13px var(--font-be-vietnam-pro),sans-serif;white-space:nowrap;text-decoration:none}
-.nav-create:hover{background:linear-gradient(110deg,#9a71fb,#7475ff);box-shadow:0 8px 24px rgba(109,83,238,.34)}
 .page-subtitle{margin:8px 0 24px;color:var(--mut);font-size:15px;line-height:1.6}
 .hint{color:var(--mut);font-size:15px;margin:6px 0 0}
 

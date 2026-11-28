@@ -7,7 +7,7 @@ import { I18nProvider, useI18n } from "./I18n";
 import { LanguageWelcomeModal } from "./LanguageWelcomeModal";
 import { ToastProvider } from "./Toast";
 
-const NAV = [["/", "nav.home"], ["/explore", "nav.explore"], ["/events", "nav.events"], ["/mine", "nav.mine"], ["/profile", "nav.profile"]] as const;
+const NAV = [["/", "nav.home"], ["/explore", "nav.explore"], ["/create", "nav.create"], ["/events", "nav.events"], ["/mine", "nav.mine"], ["/profile", "nav.profile"]] as const;
 
 function Frame({ children }: { children: ReactNode }) {
   const path = usePathname(), router = useRouter(), { t, locale, setLocale } = useI18n();
@@ -24,7 +24,6 @@ function Frame({ children }: { children: ReactNode }) {
         <select className="lang" data-testid="lang-select" aria-label={t("nav.language")} value={locale} onChange={(e) => { if (isLocale(e.target.value)) setLocale(e.target.value); }}>
           {LOCALES.map((l) => <option key={l} value={l} lang={l}>{LOCALE_NAMES[l]}</option>)}
         </select>
-        <Link className="nav-create" href="/create">{t("nav.createCta")}</Link>
       </nav>
       <main id="app">{children}</main>
       <footer>PARALLEL WORLD {t("footer", { v: "2.1.0" })}</footer>

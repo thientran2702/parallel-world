@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 export const ko: Messages = {
   "nav.main": "주요 탐색", "nav.language": "언어",
-  "nav.home": "홈", "nav.discover": "탐색", "nav.explore": "탐색", "nav.create": "세계 만들기", "nav.createCta": "+ 세계 만들기", "nav.mine": "내 세계", "nav.events": "이벤트", "nav.community": "커뮤니티", "nav.profile": "프로필",
+  "nav.home": "홈", "nav.discover": "탐색", "nav.explore": "탐색", "nav.create": "세계 만들기", "nav.mine": "내 세계", "nav.events": "이벤트", "nav.community": "커뮤니티", "nav.profile": "프로필",
   "footer": "단계 {v}",
   "common.loading": "불러오는 중…", "common.loadingWorlds": "세계를 불러오는 중…", "common.loadingWorld": "세계를 불러오는 중…", "common.retry": "다시 시도", "common.explore": "탐험하기",
   "common.explorers": "탐험가 {n}명", "common.forks": "분기 {n}개", "common.demoTag": "데모", "common.aiGenerated": "AI 생성", "common.demoGenerated": "데모 생성",
@@ -20,7 +20,7 @@ export const ko: Messages = {
   "home.root": "원래 타임라인", "home.branchA": "분기 A", "home.branchB": "분기 B", "home.preview.branchA": "영원한 새벽의 세계", "home.preview.branchB": "밤이 기억이 된 세계",
   "home.spotlightLabel": "오늘의 질문", "home.dailyCta": "이 가정을 시도하기 →", "home.howLabel": "이야기 시작하기", "home.stepsTitle": "3단계로 역사를 만들어요",
   "home.step1": "처음 가정 정하기", "home.step2": "개입 카드 선택하기", "home.step3": "분기하고 결말 확인하기",
-  "home.worldsLabel": "멀티버스 탐험", "home.worldsTitle": "추천 세계", "home.openGame": "게임 열기",
+  "home.worldsLabel": "멀티버스 탐험", "home.worldsTitle": "추천 세계", "home.openGame": "게임 열기", "home.noFeatured": "아직 공개된 세계가 없습니다.", "home.worldsError": "추천 세계를 불러오지 못했습니다. 나중에 다시 시도하세요.", "home.translationError": "세계 정보를 번역하지 못해 원문을 표시합니다.",
   "daily.0": "만약 잠이 선택 사항이라면?", "daily.1": "만약 모든 도시가 매일 자기 법을 투표로 정한다면?", "daily.2": "만약 기억을 사고팔 수 있다면?",
   "surprise.0": "만약 매주 일요일마다 중력이 사라진다면?", "surprise.1": "만약 도시가 짐승 떼처럼 이주할 수 있다면?", "surprise.2": "만약 당신의 그림자가 증언할 수 있다면?", "surprise.3": "만약 인터넷에 물리적인 위치가 있다면?", "surprise.4": "만약 북쪽에서는 시간이 거꾸로 흐른다면?",
   "create.title": "세계 만들기", "create.sub": "“만약에” 질문을 하나 입력하세요.",

@@ -1,6 +1,6 @@
 export const en = {
   "nav.main": "Main navigation", "nav.language": "Language",
-  "nav.home": "Home", "nav.discover": "Discover", "nav.explore": "Explore", "nav.create": "Create World", "nav.createCta": "+ Create World", "nav.mine": "My Worlds", "nav.events": "Events", "nav.community": "Community", "nav.profile": "Profile",
+  "nav.home": "Home", "nav.discover": "Discover", "nav.explore": "Explore", "nav.create": "Create World", "nav.mine": "My Worlds", "nav.events": "Events", "nav.community": "Community", "nav.profile": "Profile",
   "footer": "Phase {v}",
   "common.loading": "Loading…", "common.loadingWorlds": "Loading worlds…", "common.loadingWorld": "Loading world…", "common.retry": "Retry", "common.explore": "Explore",
   "common.explorers": "{n} explorers", "common.forks": "{n} forks", "common.demoTag": "demo", "common.aiGenerated": "AI-generated", "common.demoGenerated": "demo-generated",
@@ -18,7 +18,7 @@ export const en = {
   "home.root": "Original timeline", "home.branchA": "BRANCH A", "home.branchB": "BRANCH B", "home.preview.branchA": "A world in perpetual dawn", "home.preview.branchB": "Night becomes a memory",
   "home.spotlightLabel": "TODAY'S PROMPT", "home.dailyCta": "Try this what-if →", "home.howLabel": "START YOUR STORY", "home.stepsTitle": "Shape history in 3 steps",
   "home.step1": "Set the original premise", "home.step2": "Choose an intervention card", "home.step3": "Branch out & reveal an ending",
-  "home.worldsLabel": "WORLDS TO EXPLORE", "home.worldsTitle": "Featured worlds", "home.openGame": "Open game",
+  "home.worldsLabel": "WORLDS TO EXPLORE", "home.worldsTitle": "Featured worlds", "home.openGame": "Open game", "home.noFeatured": "No public worlds yet.", "home.worldsError": "Could not load featured worlds. Please try again later.", "home.translationError": "World details could not be translated; showing the original text.",
   "daily.0": "What if sleep were optional?", "daily.1": "What if every city voted on its own laws daily?", "daily.2": "What if memories could be traded?",
   "surprise.0": "What if gravity switched off every Sunday?", "surprise.1": "What if cities could migrate like herds?", "surprise.2": "What if your shadow could testify?", "surprise.3": "What if the internet had a physical location?", "surprise.4": "What if time ran backward in the north?",
   "create.title": "Create a world", "create.sub": "Ask one “what if” question.",

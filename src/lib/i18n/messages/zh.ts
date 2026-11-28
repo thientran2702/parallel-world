@@ -2,7 +2,7 @@ import type { Messages } from "../translate";
 
 export const zh: Messages = {
   "nav.main": "主导航", "nav.language": "语言",
-  "nav.home": "首页", "nav.discover": "发现", "nav.explore": "探索", "nav.create": "创建世界", "nav.createCta": "+ 创建世界", "nav.mine": "我的世界", "nav.events": "事件", "nav.community": "社区", "nav.profile": "个人资料",
+  "nav.home": "首页", "nav.discover": "发现", "nav.explore": "探索", "nav.create": "创建世界", "nav.mine": "我的世界", "nav.events": "事件", "nav.community": "社区", "nav.profile": "个人资料",
   "footer": "阶段 {v}",
   "common.loading": "加载中…", "common.loadingWorlds": "正在加载世界…", "common.loadingWorld": "正在加载世界…", "common.retry": "重试", "common.explore": "探索",
   "common.explorers": "{n} 位探索者", "common.forks": "{n} 个分支", "common.demoTag": "演示", "common.aiGenerated": "AI 生成", "common.demoGenerated": "演示生成",
@@ -20,7 +20,7 @@ export const zh: Messages = {
   "home.root": "原始时间线", "home.branchA": "分支 A", "home.branchB": "分支 B", "home.preview.branchA": "永恒黎明的世界", "home.preview.branchB": "夜晚成为记忆",
   "home.spotlightLabel": "今日灵感", "home.dailyCta": "试试这个假设 →", "home.howLabel": "开始你的故事", "home.stepsTitle": "三步改写历史",
   "home.step1": "设定最初的假设", "home.step2": "选择干预卡", "home.step3": "创建分支并揭晓结局",
-  "home.worldsLabel": "探索多元宇宙", "home.worldsTitle": "精选世界", "home.openGame": "开始游戏",
+  "home.worldsLabel": "探索多元宇宙", "home.worldsTitle": "精选世界", "home.openGame": "开始游戏", "home.noFeatured": "暂时还没有公开世界。", "home.worldsError": "无法加载精选世界，请稍后重试。", "home.translationError": "无法翻译世界信息；正在显示原文。",
   "daily.0": "假如睡眠是可选的会怎样？", "daily.1": "假如每座城市每天都为自己的法律投票会怎样？", "daily.2": "假如记忆可以交易会怎样？",
   "surprise.0": "假如重力每个星期天都会消失会怎样？", "surprise.1": "假如城市能像兽群一样迁徙会怎样？", "surprise.2": "假如你的影子能出庭作证会怎样？", "surprise.3": "假如互联网有一个实体位置会怎样？", "surprise.4": "假如北方的时间是倒着流的会怎样？",
   "create.title": "创建世界", "create.sub": "提出一个「假如」的问题。",
