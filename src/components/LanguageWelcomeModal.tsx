@@ -11,7 +11,7 @@ export function LanguageWelcomeModal() {
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem("pw_language_confirmed") !== "true") setStatus("open");
+      if (window.localStorage.getItem("pw_language_confirmed") === null) setStatus("open");
     } catch {
       setStatus("open");
     }
