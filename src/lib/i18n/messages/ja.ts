@@ -24,7 +24,7 @@ export const ja: Messages = {
   "daily.0": "もし睡眠が任意だったら？", "daily.1": "もしすべての都市が毎日自分たちの法律を投票で決めたら？", "daily.2": "もし記憶を取引できたら？",
   "surprise.0": "もし毎週日曜日に重力が消えたら？", "surprise.1": "もし都市が動物の群れのように移動できたら？", "surprise.2": "もしあなたの影が証言できたら？", "surprise.3": "もしインターネットに物理的な場所があったら？", "surprise.4": "もし北の地では時間が逆に流れていたら？", "surprise.5": "もし誰もが未来の記憶をひとつ聞けたら？", "surprise.6": "もし一晩ですべての海が淡水になったら？", "surprise.7": "もし街全体で夢を共有できたら？", "surprise.8": "もし嘘をつくたびに天気が変わったら？", "surprise.9": "もし氷の下に第二の地球が見つかったら？",
   "create.kicker": "世界デザインスタジオ", "create.title": "世界を創る", "create.sub": "現実の仕組みを変える変数をひとつ設定しましょう。",
-  "create.charCount": "{n}/{max}文字", "create.suggestions": "クイック提案", "create.blueprintKicker": "リアリティ・スケッチ", "create.blueprintTitle": "リアリティ・スケッチ", "create.blueprintDefaultTitle": "ここから世界が始まります", "create.blueprintPromptPlaceholder": "入力した仮定がここに表示されます。", "create.previewImageAlt": "世界の設定に合わせたプレビュー画像", "create.toneUnselected": "語り口を選択",
+  "create.charCount": "{n}/{max}文字", "create.suggestions": "クイック提案", "create.promptHistoryWarning": "提案履歴を保存できませんでした。ページを再読み込みすると重複防止がリセットされる場合があります。", "create.blueprintKicker": "リアリティ・スケッチ", "create.blueprintTitle": "リアリティ・スケッチ", "create.blueprintDefaultTitle": "ここから世界が始まります", "create.blueprintPromptPlaceholder": "入力した仮定がここに表示されます。", "create.previewImageAlt": "世界の設定に合わせたプレビュー画像", "create.toneUnselected": "語り口を選択",
   "create.visibility": "公開設定", "create.visibilityPublic": "探索に公開", "create.visibilityPrivate": "非公開", "create.privateNotice": "非公開の世界は探索一覧に表示されません。ログインとアクセス制御が未設定のため、直接リンクを知っている人はアクセスできます。",
   "create.localSaveError": "世界は作成されましたが、このブラウザーのマイワールドに保存できませんでした。", "create.openCreatedWorld": "作成した世界を開く",
   "create.demoBanner": "デモモード：サーバーに AI プロバイダーが設定されていないため、簡易テンプレートで世界を生成します。本物の AI の世界を作るには API キーを追加してください（README 参照）。",

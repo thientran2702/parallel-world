@@ -11,14 +11,53 @@ import { useI18n } from "./I18n";
 import ContextualCover from "./ContextualCover";
 import { Spinner } from "./States";
 import { useToast } from "./Toast";
+import { WORLD_PROMPTS, type WorldPromptIdea } from "@/data/worldPrompts";
 
 const ERROR_CODES = ["NETWORK", "TOO_MANY_REQUESTS", "AUTH", "RATE_LIMITED", "UPSTREAM", "TIMEOUT", "INVALID_OUTPUT", "BAD_REQUEST", "NOT_CONFIGURED", "INTERNAL", "BAD_RESPONSE", "UNKNOWN", "DATABASE_ERROR", "AI_REQUEST_FAILED", "AI_INVALID_RESPONSE"];
-const PROMPT_COUNT = 10;
+const PROMPT_HISTORY_KEY = "pw-world-prompt-history-v1";
+
+interface PromptHistory {
+  seenIds: string[];
+  lastId: string | null;
+  quickIds: string[];
+}
+
+function promptLocale(locale: string): "vi" | "en" {
+  return locale === "vi" ? "vi" : "en";
+}
+
+function findPromptId(text: string, locale: "vi" | "en"): string | null {
+  const prompt = text.trim();
+  return WORLD_PROMPTS.find((idea) => idea[locale] === prompt)?.id ?? null;
+}
+
+function pickRandom<T>(items: readonly T[], count: number): T[] {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled.slice(0, count);
+}
+
+function parsePromptHistory(value: unknown): PromptHistory {
+  if (!value || typeof value !== "object") throw new Error("Stored prompt history is not an object.");
+  const record = value as Record<string, unknown>;
+  if (!Array.isArray(record.seenIds) || !Array.isArray(record.quickIds)) {
+    throw new Error("Stored prompt history has an invalid shape.");
+  }
+  return {
+    seenIds: record.seenIds.filter((id): id is string => typeof id === "string"),
+    lastId: typeof record.lastId === "string" ? record.lastId : null,
+    quickIds: record.quickIds.filter((id): id is string => typeof id === "string"),
+  };
+}
 
 export function CreateForm() {
   const router = useRouter(), toast = useToast(), params = useSearchParams(), { t, locale } = useI18n();
   const promptParam = params.get("prompt") ?? params.get("q") ?? "";
   const [q, setQ] = useState(promptParam);
+  const [selectedPromptId, setSelectedPromptId] = useState(() => findPromptId(promptParam, promptLocale(locale)));
   const [genre, setGenre] = useState<Category>("Fantasy");
   const [tones, setTones] = useState<string[]>([]);
   const [visibility, setVisibility] = useState<"public" | "private">("public");
@@ -27,15 +66,125 @@ export function CreateForm() {
   const [err, setErr] = useState(false);
   const [fatal, setFatal] = useState<ApiError | null>(null);
   const [unsavedWorldId, setUnsavedWorldId] = useState("");
+  const [quickIds, setQuickIds] = useState<string[]>([]);
+  const [deckReady, setDeckReady] = useState(false);
+  const [historyWarning, setHistoryWarning] = useState(false);
+  const historyRef = useRef<PromptHistory>({ seenIds: [], lastId: null, quickIds: [] });
+  const deckInitialized = useRef(false);
   const abort = useRef<AbortController | null>(null);
   const phaseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (promptParam) {
       setQ(promptParam);
+      setSelectedPromptId(findPromptId(promptParam, promptLocale(locale)));
       setErr(false);
     }
   }, [promptParam]);
+
+  function savePromptHistory(history: PromptHistory) {
+    historyRef.current = history;
+    try {
+      sessionStorage.setItem(PROMPT_HISTORY_KEY, JSON.stringify(history));
+    } catch (cause) {
+      console.error("[world-create] Could not persist prompt history in session storage:", cause);
+      setHistoryWarning(true);
+    }
+  }
+
+  useEffect(() => {
+    if (deckInitialized.current) return;
+    deckInitialized.current = true;
+    let history: PromptHistory = { seenIds: [], lastId: null, quickIds: [] };
+    try {
+      const saved = sessionStorage.getItem(PROMPT_HISTORY_KEY);
+      if (saved) history = parsePromptHistory(JSON.parse(saved));
+    } catch (cause) {
+      console.error("[world-create] Could not read prompt history from session storage:", cause);
+      setHistoryWarning(true);
+    }
+
+    const validIds = new Set(WORLD_PROMPTS.map((idea) => idea.id));
+    const currentId = findPromptId(promptParam, promptLocale(locale));
+    let seenIds = new Set(history.seenIds.filter((id) => validIds.has(id)));
+    if (currentId) seenIds.add(currentId);
+    if (seenIds.size === validIds.size) {
+      seenIds = new Set(currentId ? [currentId] : []);
+    }
+
+    const quickCandidates = WORLD_PROMPTS.filter((idea) =>
+      !seenIds.has(idea.id) && idea.id !== currentId && idea.id !== history.lastId
+    );
+    const nextQuickIds = pickRandom(quickCandidates, 3).map((idea) => idea.id);
+    nextQuickIds.forEach((id) => seenIds.add(id));
+    setQuickIds(nextQuickIds);
+    savePromptHistory({ seenIds: [...seenIds], lastId: history.lastId, quickIds: nextQuickIds });
+    setDeckReady(true);
+  // The deck and its first visible suggestions are initialized once per page visit.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!deckReady || !selectedPromptId) return;
+    const history = historyRef.current;
+    if (history.seenIds.includes(selectedPromptId)) return;
+    savePromptHistory({ ...history, seenIds: [...history.seenIds, selectedPromptId] });
+  }, [deckReady, selectedPromptId]);
+
+  function drawRandomPrompt() {
+    const currentId = selectedPromptId ?? findPromptId(q, promptLocale(locale));
+    const previous = historyRef.current;
+    let seenIds = new Set(previous.seenIds);
+    if (currentId) seenIds.add(currentId);
+    let activeQuickIds = quickIds;
+    const getCandidates = (seen: Set<string>, quick: string[], lastId: string | null) =>
+      WORLD_PROMPTS.filter((idea) =>
+        !seen.has(idea.id) &&
+        !quick.includes(idea.id) &&
+        idea.id !== currentId &&
+        idea.id !== lastId &&
+        idea[promptLocale(locale)] !== q.trim()
+      );
+    let candidates = getCandidates(seenIds, activeQuickIds, previous.lastId);
+
+    if (!candidates.length && seenIds.size === WORLD_PROMPTS.length) {
+      const excludedQuick = new Set(activeQuickIds);
+      const nextQuick = pickRandom(
+        WORLD_PROMPTS.filter((idea) =>
+          idea.id !== currentId && idea.id !== previous.lastId && !excludedQuick.has(idea.id)
+        ),
+        3,
+      ).map((idea) => idea.id);
+      seenIds = new Set(currentId ? [currentId] : []);
+      nextQuick.forEach((id) => seenIds.add(id));
+      activeQuickIds = nextQuick;
+      setQuickIds(nextQuick);
+      candidates = getCandidates(seenIds, activeQuickIds, previous.lastId);
+    }
+
+    const selected = pickRandom(candidates, 1)[0];
+    if (!selected) {
+      setHistoryWarning(true);
+      return;
+    }
+    seenIds.add(selected.id);
+    savePromptHistory({ seenIds: [...seenIds], lastId: selected.id, quickIds: activeQuickIds });
+    setQ(selected[promptLocale(locale)]);
+    setSelectedPromptId(selected.id);
+    setGenre(selected.genre);
+    setErr(false);
+  }
+
+  function chooseQuickPrompt(idea: WorldPromptIdea) {
+    const history = historyRef.current;
+    const seenIds = new Set(history.seenIds);
+    seenIds.add(idea.id);
+    savePromptHistory({ ...history, seenIds: [...seenIds], lastId: idea.id });
+    setQ(idea[promptLocale(locale)]);
+    setSelectedPromptId(idea.id);
+    setGenre(idea.genre);
+    setErr(false);
+  }
 
   const previewTitle = q.trim() || t("create.blueprintDefaultTitle");
   const previewImage = useMemo(() => getContextualCoverImage({
@@ -91,7 +240,9 @@ export function CreateForm() {
     }
   }
 
-  const suggestions = [0, 1, 2].map((index) => t(`surprise.${index}`));
+  const suggestions = quickIds
+    .map((id) => WORLD_PROMPTS.find((idea) => idea.id === id))
+    .filter((idea): idea is WorldPromptIdea => !!idea);
 
   return (
     <div className="create-page mx-auto max-w-6xl">
@@ -112,22 +263,27 @@ export function CreateForm() {
             value={q}
             disabled={busy}
             aria-describedby="create-count create-error"
-            onChange={(e) => { setQ(e.target.value); setErr(false); }}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setSelectedPromptId(findPromptId(e.target.value, promptLocale(locale)));
+              setErr(false);
+            }}
           />
           <div className="create-input-meta">
             <span id="create-count" aria-live="polite">{t("create.charCount", { n: q.length, max: 200 })}</span>
-            <button className="btn create-surprise" type="button" data-act="surprise" disabled={busy}
-              onClick={() => setQ(t(`surprise.${Math.floor(Math.random() * PROMPT_COUNT)}`))}>
+            <button className="btn create-surprise" type="button" data-act="surprise" disabled={busy || !deckReady}
+              onClick={drawRandomPrompt}>
               {t("create.surprise")}
             </button>
           </div>
+          {historyWarning && <p className="create-history-warning" role="status">{t("create.promptHistoryWarning")}</p>}
 
           <div className="create-suggestions" role="group" aria-label={t("create.suggestions")}>
             <span className="create-field-label">{t("create.suggestions")}</span>
             <div className="create-suggestion-list">
-              {suggestions.map((suggestion) => (
-                <button className="create-suggestion" type="button" key={suggestion} disabled={busy} onClick={() => { setQ(suggestion); setErr(false); }}>
-                  {suggestion}
+              {suggestions.map((idea) => (
+                <button className="create-suggestion" type="button" key={idea.id} disabled={busy} onClick={() => chooseQuickPrompt(idea)}>
+                  {idea[promptLocale(locale)]}
                 </button>
               ))}
             </div>

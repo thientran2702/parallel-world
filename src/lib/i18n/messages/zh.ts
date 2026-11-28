@@ -24,7 +24,7 @@ export const zh: Messages = {
   "daily.0": "假如睡眠是可选的会怎样？", "daily.1": "假如每座城市每天都为自己的法律投票会怎样？", "daily.2": "假如记忆可以交易会怎样？",
   "surprise.0": "假如重力每个星期天都会消失会怎样？", "surprise.1": "假如城市能像兽群一样迁徙会怎样？", "surprise.2": "假如你的影子能出庭作证会怎样？", "surprise.3": "假如互联网有一个实体位置会怎样？", "surprise.4": "假如北方的时间是倒着流的会怎样？", "surprise.5": "假如每个人都能听见一段来自未来的记忆会怎样？", "surprise.6": "假如所有海洋一夜之间都变成淡水会怎样？", "surprise.7": "假如整座城市共享彼此的梦境会怎样？", "surprise.8": "假如每个谎言都会改变天气会怎样？", "surprise.9": "假如人类在冰层之下发现第二个地球会怎样？",
   "create.kicker": "世界设计工作室", "create.title": "创建世界", "create.sub": "设定一个变量，改变现实的运行规则。",
-  "create.charCount": "{n}/{max} 个字符", "create.suggestions": "快速灵感", "create.blueprintKicker": "实时现实草图", "create.blueprintTitle": "现实草图", "create.blueprintDefaultTitle": "你的世界从这里开始", "create.blueprintPromptPlaceholder": "你的假设将在此显示。", "create.previewImageAlt": "根据世界设定生成的预览插图", "create.toneUnselected": "选择叙事风格",
+  "create.charCount": "{n}/{max} 个字符", "create.suggestions": "快速灵感", "create.promptHistoryWarning": "无法保存灵感记录，重新加载页面后防重复功能可能会重置。", "create.blueprintKicker": "实时现实草图", "create.blueprintTitle": "现实草图", "create.blueprintDefaultTitle": "你的世界从这里开始", "create.blueprintPromptPlaceholder": "你的假设将在此显示。", "create.previewImageAlt": "根据世界设定生成的预览插图", "create.toneUnselected": "选择叙事风格",
   "create.visibility": "可见性", "create.visibilityPublic": "公开在探索页", "create.visibilityPrivate": "私密", "create.privateNotice": "私密世界不会出现在发现列表中。当前尚未配置登录和访问控制，因此持有直接链接的人仍可访问。",
   "create.localSaveError": "世界已创建，但此浏览器无法将其保存到“我的世界”。", "create.openCreatedWorld": "打开刚创建的世界",
   "create.demoBanner": "演示模式：服务器尚未配置 AI 服务商，因此世界由简单的模板生成器创建。添加 API 密钥（见 README）即可生成真正的 AI 世界。",

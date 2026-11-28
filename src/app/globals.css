@@ -375,6 +375,7 @@ nav{gap:4px;padding-left:18px;padding-right:18px;background:rgba(7,10,24,.92)}
 .create-form-panel textarea{min-height:112px;resize:vertical;border-color:rgba(148,163,184,.25);background:rgba(2,6,23,.68);line-height:1.55}
 .create-input-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 20px;color:var(--mut);font-size:12px}
 .create-surprise{padding:8px 12px;border-color:rgba(167,139,250,.35);color:#e7ddff;font-size:12px}
+.create-history-warning{margin:-10px 0 16px;color:#fbbf24;font-size:11px;line-height:1.5}
 .create-suggestions{margin:0 0 22px}
 .create-suggestion-list{display:grid;gap:8px}
 .create-suggestion{width:100%;padding:10px 12px;border:1px solid rgba(148,163,184,.14);border-radius:10px;background:rgba(148,163,184,.055);color:#c7cbe0;text-align:left;font:500 12px/1.5 var(--font-be-vietnam-pro),sans-serif;cursor:pointer;transition:border-color .18s ease,background .18s ease}
