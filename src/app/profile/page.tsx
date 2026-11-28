@@ -6,6 +6,8 @@ import EndingCard, { type EndingCardData } from "@/components/EndingCard";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useTranslatedWorlds } from "@/lib/client/useTranslatedWorlds";
 import { translateClient } from "@/lib/translateClient";
+import { getEndingCollectionIds } from "@/lib/client/endingCollection";
+import { classifyEndingRarity, ENDING_RARITIES, isEndingRarity } from "@/lib/game/endings";
 
 interface WorldRow {
   id: string;
@@ -65,6 +67,8 @@ function endingRecord(node: NodeRow, defaultTitle: string) {
       : typeof record.quote === "string"
         ? record.quote
         : node.action_taken || node.narrative || "",
+    rarity: isEndingRarity(record.rarity) ? record.rarity : null,
+    collapsed: Array.isArray(record.collapse_reason) && record.collapse_reason.length > 0,
   };
 }
 
@@ -74,8 +78,18 @@ export default function Profile() {
   const [nodes, setNodes] = useState<NodeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [collectionIds, setCollectionIds] = useState<string[]>([]);
   const displayWorlds = useTranslatedWorlds(worlds);
   const [translatedNodes, setTranslatedNodes] = useState<NodeRow[]>([]);
+
+  useEffect(() => {
+    try {
+      setCollectionIds(getEndingCollectionIds());
+    } catch (caught) {
+      console.error("[profile] Failed to read ending collection:", caught);
+      setError(t("profile.collectionLoadError"));
+    }
+  }, [t]);
 
   useEffect(() => {
     let active = true;
@@ -98,7 +112,9 @@ export default function Profile() {
   useEffect(() => {
     let active = true;
     const run = async () => {
-      const endingNodes = nodes.filter((node) => node.is_completed || !!node.ending_data);
+      const endingNodes = nodes.filter((node) =>
+        collectionIds.includes(node.id) && (node.is_completed || !!node.ending_data)
+      );
       const content = Object.fromEntries(endingNodes.map((node) => [
         node.id,
         {
@@ -137,30 +153,40 @@ export default function Profile() {
     if (nodes.length) void run();
     else setTranslatedNodes([]);
     return () => { active = false; };
-  }, [nodes, locale]);
+  }, [nodes, locale, collectionIds]);
 
   const translatedNodeById = new Map(translatedNodes.map((node) => [node.id, node]));
   const sourceNodes = nodes.map((node) => translatedNodeById.get(node.id) ?? node);
 
   const endingCards = useMemo<EndingCardData[]>(() => {
     return sourceNodes
-      .filter((node) => node.is_completed || !!endingRecord(node, t("game.defaultEndingTitle")))
+      .filter((node) =>
+        collectionIds.includes(node.id) && (node.is_completed || !!endingRecord(node, t("game.defaultEndingTitle")))
+      )
       .map((node) => {
         const world = displayWorlds.find((item) => item.id === node.world_id);
         const ending = endingRecord(node, t("game.defaultEndingTitle"));
         const stats = numberStats(node.stats);
+        const rarity = ending?.rarity ?? classifyEndingRarity(stats, ending?.collapsed ?? false);
         return {
           id: node.id,
           worldTitle: world?.title ?? t("profile.unnamedWorld"),
           immutableRule: world ? immutableRule(world) : t("profile.unrecordedRule"),
           turns: node.turn_number,
           stats,
+          rarity,
           title: ending?.title ?? t("game.defaultEndingTitle"),
           quote: ending?.quote ?? node.action_taken ?? node.narrative ?? "",
           summary: ending?.summary ?? node.narrative ?? "",
         };
       });
-  }, [sourceNodes, displayWorlds, t]);
+  }, [sourceNodes, displayWorlds, collectionIds, t]);
+
+  const rarityStats = useMemo(() => ENDING_RARITIES.map((rarity) => {
+    const count = endingCards.filter((card) => card.rarity === rarity).length;
+    const percent = endingCards.length ? Math.round((count / endingCards.length) * 100) : 0;
+    return { rarity, count, percent };
+  }), [endingCards]);
 
   if (loading) return (
     <>
@@ -186,9 +212,23 @@ export default function Profile() {
 
       <h2 className="mb-6">{t("profile.collection")}</h2>
       {endingCards.length ? (
-        <div className="ending-collection">
-          {endingCards.map((card) => <EndingCard key={card.id} card={card} />)}
-        </div>
+        <>
+          <section className="rarity-summary" aria-label={t("profile.rarityStats")}>
+            <h3>{t("profile.rarityStats")}</h3>
+            <div className="rarity-summary-grid">
+              {rarityStats.map(({ rarity, count, percent }) => (
+                <div className={`rarity-summary-item rarity-${rarity}`} key={rarity}>
+                  <b>{t(`ending.rarity.${rarity}`)}</b>
+                  <strong>{num(count)}</strong>
+                  <span>{t("profile.unlockRate", { percent })}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div className="ending-collection">
+            {endingCards.map((card) => <EndingCard key={card.id} card={card} />)}
+          </div>
+        </>
       ) : (
         <div className="note">{t("profile.noEndings")}</div>
       )}

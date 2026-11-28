@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useI18n } from "./I18n";
+import type { EndingRarity } from "@/lib/game/endings";
 
 export interface EndingCardData {
   id: string;
@@ -9,6 +10,7 @@ export interface EndingCardData {
   immutableRule: string;
   turns: number;
   stats: { order: number; trust: number; chaos: number };
+  rarity: EndingRarity;
   title: string;
   quote: string;
   summary: string;
@@ -124,7 +126,17 @@ export async function downloadEndingStory(card: EndingCardData, labels: EndingCa
   link.click();
 }
 
-export default function EndingCard({ card, onDownloaded }: { card: EndingCardData; onDownloaded?: () => void }) {
+export default function EndingCard({
+  card,
+  onDownloaded,
+  onFork,
+  forking = false,
+}: {
+  card: EndingCardData;
+  onDownloaded?: () => void;
+  onFork?: () => void;
+  forking?: boolean;
+}) {
   const cardRef = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const { t } = useI18n();
@@ -149,10 +161,11 @@ export default function EndingCard({ card, onDownloaded }: { card: EndingCardDat
   }
 
   return (
-    <article className="ending-card ending-card-flex flex flex-col justify-between p-6 gap-4 h-auto" ref={cardRef}>
+    <article className={`ending-card ending-card-flex rarity-${card.rarity} flex flex-col justify-between p-6 gap-4 h-auto`} ref={cardRef}>
       <div className="ending-card-halo" />
       <div className="ending-card-main">
         <span className="ending-kicker">{t("ending.kicker")}</span>
+        <span className={`ending-rarity rarity-label-${card.rarity}`}>{t(`ending.rarity.${card.rarity}`)}</span>
         <h2>{card.worldTitle}</h2>
         <div className="ending-rule"><span>{t("ending.originalRule")}</span><p>{card.immutableRule}</p></div>
         <div className="ending-turns">{t("ending.turns", { n: card.turns })}</div>
@@ -166,11 +179,17 @@ export default function EndingCard({ card, onDownloaded }: { card: EndingCardDat
           ))}
         </div>
         <h3>{card.title}</h3>
+        <p className="ending-summary">{card.summary}</p>
         <blockquote>{card.quote}</blockquote>
       </div>
       <button className="btn p ending-download" type="button" onClick={() => void exportCard()} disabled={busy}>
         {busy ? t("ending.exporting") : t("ending.downloadStory")}
       </button>
+      {onFork && (
+        <button className="btn s ending-fork" type="button" onClick={onFork} disabled={forking}>
+          {forking ? t("game.forking") : t("game.forkFromPoint")}
+        </button>
+      )}
     </article>
   );
 }

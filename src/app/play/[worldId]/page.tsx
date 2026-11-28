@@ -1,12 +1,15 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useI18n } from "@/components/I18n";
 import EndingCard, { type EndingCardData } from "@/components/EndingCard";
 import { getWorldContentLocale, translateClient } from "@/lib/translateClient";
 import ContextualCover from "@/components/ContextualCover";
+import { classifyEndingRarity, isEndingRarity, type EndingRarity } from "@/lib/game/endings";
+import { rememberEndingCard } from "@/lib/client/endingCollection";
+import { rememberCreatedWorldId } from "@/lib/client/createdWorlds";
 
 interface WorldRow {
   id: string;
@@ -42,6 +45,13 @@ interface NextCard {
   id: string;
   title: string;
   description: string;
+  risk?: "low" | "medium" | "high";
+}
+
+interface CollapseCause {
+  metric: "order" | "trust" | "chaos";
+  boundary: "low" | "high";
+  value: number;
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
@@ -78,7 +88,10 @@ function cardArray(cards: unknown): NextCard[] {
     typeof (card as NextCard).id === "string" &&
     typeof (card as NextCard).title === "string" &&
     typeof (card as NextCard).description === "string"
-  );
+  ).map((card) => ({
+    ...card,
+    risk: card.risk === "low" || card.risk === "high" ? card.risk : "medium",
+  }));
 }
 
 function localizedWorldTrait(value: unknown, t: (key: string, params?: Record<string, string | number>) => string): string {
@@ -113,9 +126,20 @@ function immutableRule(world: WorldRow): string {
   return world.premise;
 }
 
-function endingInfo(node: NodeRow | null) {
+function endingInfo(node: NodeRow | null, metadataNode: NodeRow | null = node) {
   if (!node?.ending_data || typeof node.ending_data !== "object") return null;
   const record = node.ending_data as Record<string, unknown>;
+  const metadata = metadataNode?.ending_data && typeof metadataNode.ending_data === "object"
+    ? metadataNode.ending_data as Record<string, unknown>
+    : record;
+  const collapseReason = Array.isArray(metadata.collapse_reason)
+    ? metadata.collapse_reason.filter((cause): cause is CollapseCause =>
+        !!cause && typeof cause === "object" &&
+        ["order", "trust", "chaos"].includes(String((cause as CollapseCause).metric)) &&
+        ["low", "high"].includes(String((cause as CollapseCause).boundary)) &&
+        typeof (cause as CollapseCause).value === "number"
+      )
+    : [];
   return {
     summary: typeof record.ending_summary === "string" ? record.ending_summary : "",
     paradoxReason: typeof record.paradox_reason === "string" ? record.paradox_reason : "",
@@ -129,6 +153,8 @@ function endingInfo(node: NodeRow | null) {
       : typeof record.quote === "string"
         ? record.quote
         : "",
+    rarity: isEndingRarity(metadata.rarity) ? metadata.rarity : null,
+    collapseReason,
   };
 }
 
@@ -156,6 +182,7 @@ function shortTimelineTitle(node: NodeRow): string {
 
 export default function PlayWorldPage() {
   const { worldId } = useParams<{ worldId: string }>();
+  const router = useRouter();
   const { t, locale } = useI18n();
   const [world, setWorld] = useState<WorldRow | null>(null);
   const [nodes, setNodes] = useState<NodeRow[]>([]);
@@ -167,6 +194,7 @@ export default function PlayWorldPage() {
   const [generating, setGenerating] = useState(false);
   const [showEnding, setShowEnding] = useState(false);
   const [finalizing, setFinalizing] = useState(false);
+  const [forkingNodeId, setForkingNodeId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -261,8 +289,15 @@ export default function PlayWorldPage() {
   const displayWorld = translatedWorld ?? world;
   const activeNode = displayNodes.find((node) => node.id === activeNodeId) ?? null;
   useEffect(() => {
-    if (activeNode?.is_completed || endingInfo(activeNode)) setShowEnding(true);
-  }, [activeNode]);
+    if (!activeNode || (!activeNode.is_completed && !endingInfo(activeNode))) return;
+    setShowEnding(true);
+    try {
+      rememberEndingCard(activeNode.id);
+    } catch (caught) {
+      console.error("[play] Failed to save ending to local collection:", caught);
+      setError(t("game.collectionSaveError"));
+    }
+  }, [activeNode?.id, activeNode?.is_completed, t]);
   const branchNodes = useMemo(() => {
     if (!activeNode) return [];
     const chain: NodeRow[] = [];
@@ -284,7 +319,8 @@ export default function PlayWorldPage() {
     ? activeNode.meme_data as { meme_id?: string; caption?: string }
     : null;
   const narrative = activeNode?.narrative ?? world?.premise ?? "";
-  const ending = endingInfo(activeNode);
+  const sourceActiveNode = nodes.find((node) => node.id === activeNodeId) ?? null;
+  const ending = endingInfo(activeNode, sourceActiveNode);
   const isEnding = !!activeNode?.is_completed || !!ending;
   const worldTrait = displayWorld ? worldTraits(displayWorld) : { genre: "", tone: "" };
   const genreLabel = localizedWorldTrait(worldTrait.genre, t);
@@ -315,8 +351,37 @@ export default function PlayWorldPage() {
     }
   }
 
-  function forkNode(nodeId: string) {
+  function selectNode(nodeId: string) {
     setActiveNodeId(nodeId || null);
+  }
+
+  async function forkAtNode(nodeId: string) {
+    if (forkingNodeId) return;
+    setForkingNodeId(nodeId);
+    setError("");
+    try {
+      const response = await fetch("/api/worlds/fork", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ world_id: worldId, node_id: nodeId, language: locale }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || typeof payload?.world_id !== "string") {
+        throw new Error(t("game.forkError"));
+      }
+      try {
+        rememberCreatedWorldId(payload.world_id);
+      } catch (caught) {
+        console.error("[play] Fork created but could not be saved to local worlds:", caught);
+        setError(t("game.forkSaveError"));
+      }
+      router.push(`/play/${encodeURIComponent(payload.world_id)}`);
+    } catch (caught) {
+      console.error("[play] Failed to create timeline fork:", caught);
+      setError(t("game.forkError"));
+    } finally {
+      setForkingNodeId(null);
+    }
   }
 
   async function finalizeBranch() {
@@ -326,13 +391,21 @@ export default function PlayWorldPage() {
     const summary = ending?.summary || activeNode.narrative || world.premise;
     const quote = ending?.quote || meme?.caption || activeNode.action_taken || activeNode.narrative || world.premise;
     const title = ending?.title || t("game.defaultEndingTitle");
+    const rarity: EndingRarity = ending?.rarity ?? classifyEndingRarity(stats, !!ending?.collapseReason.length);
     try {
       const supabase = getSupabaseClient();
       const { data, error: updateError } = await supabase
         .from("timeline_nodes")
         .update({
           is_completed: true,
-          ending_data: { ending_summary: summary, ending_title: title, ending_quote: quote, paradox_reason: ending?.paradoxReason ?? "" },
+          ending_data: {
+            ending_summary: summary,
+            ending_title: title,
+            ending_quote: quote,
+            paradox_reason: ending?.paradoxReason ?? "",
+            rarity,
+            collapse_reason: ending?.collapseReason ?? [],
+          },
         })
         .eq("id", activeNode.id)
         .select("id,world_id,parent_id,turn_number,action_taken,narrative,stats,is_paradox,meme_data,next_cards,is_completed,ending_data,created_at")
@@ -340,6 +413,12 @@ export default function PlayWorldPage() {
       if (updateError) throw new Error(t("game.saveEndingError"));
       setNodes((current) => current.map((node) => node.id === activeNode.id ? data as NodeRow : node));
       setShowEnding(true);
+      try {
+        rememberEndingCard(activeNode.id);
+      } catch (caught) {
+        console.error("[play] Ending saved but could not update local collection:", caught);
+        setError(t("game.collectionSaveError"));
+      }
     } catch (caught) {
       console.error("[play] Failed to save ending:", caught);
       setError(t("game.saveEndingError"));
@@ -370,6 +449,14 @@ export default function PlayWorldPage() {
     : rulesArray(sourceWorld?.rules)
   ).filter(isValidLockedRule);
   const chaosClass = stats.chaos >= 70 ? " chaos-high" : stats.chaos >= 45 ? " chaos-mid" : "";
+  const statValues = [
+    ["order", t("game.order"), stats.order],
+    ["trust", t("game.trust"), stats.trust],
+    ["chaos", t("game.chaos"), stats.chaos],
+  ] as const;
+  const dangerMetrics = statValues.filter(([, , value]) => value <= 20 || value >= 80);
+  const isDangerZone = dangerMetrics.length > 0;
+  const rootNode = displayNodes.find((node) => node.turn_number === 1 && node.parent_id === null) ?? null;
   const endingCard: EndingCardData | null = isEnding
     ? {
         id: activeNode?.id ?? world.id,
@@ -377,6 +464,7 @@ export default function PlayWorldPage() {
         immutableRule: immutableRule(world),
         turns: branchNodes.length,
         stats,
+        rarity: ending?.rarity ?? classifyEndingRarity(stats, !!ending?.collapseReason.length),
         title: ending?.title || t("game.defaultEndingTitle"),
         quote: ending?.quote || meme?.caption || activeNode?.action_taken || narrative,
         summary: ending?.summary || narrative,
@@ -433,9 +521,32 @@ export default function PlayWorldPage() {
           <span>{t("game.turnLabel", { n: activeNode?.turn_number ?? 0 })}</span>
           {activeNode?.is_paradox && <b className="paradox-tag">{t("game.paradox")}</b>}
         </header>
+        {isDangerZone && (
+          <div className="danger-alert" role="status">
+            <strong><span aria-hidden="true">!</span> {t("game.dangerZone")}</strong>
+            <div>
+              {dangerMetrics.map(([metric, label, value]) => (
+                <span key={metric}>{label}: {value}</span>
+              ))}
+            </div>
+          </div>
+        )}
         <article className="story-panel">
           {activeNode?.action_taken && <p className="action-taken">{t("game.action", { text: activeNode.action_taken })}</p>}
           <p className="narrative">{narrative}</p>
+          {!!ending?.collapseReason.length && (
+            <div className="collapse-reason" role="alert">
+              {ending.collapseReason.map((cause, index) => (
+                <p key={`${cause.metric}-${cause.boundary}-${index}`}>
+                  {t("game.collapseReason", {
+                    metric: t(`game.${cause.metric}`),
+                    boundary: t(`game.boundary.${cause.boundary}`),
+                    value: cause.value,
+                  })}
+                </p>
+              ))}
+            </div>
+          )}
           {meme?.caption && (
             <div className="meme-panel">
               <span>{t("game.memeLabel")}</span>
@@ -446,33 +557,40 @@ export default function PlayWorldPage() {
 
         <section className="interventions">
           <h2>{t("game.interventions")}</h2>
-          {cards.length ? (
-            <div className="intervention-grid grid-cols-1 md:grid-cols-3 items-stretch">
-              {cards.map((card, index) => (
-                <button className="intervention-card h-full flex flex-col justify-start items-start text-left" type="button" key={card.id} onClick={() => takeTurn(`${card.title}: ${card.description}`)} disabled={generating}>
-                  <span>{t("game.choiceLabel", { n: String(index + 1).padStart(2, "0") })}</span>
-                  <b className="min-h-[3.2rem]">{card.title}</b>
-                  <p>{card.description}</p>
+          {isEnding ? (
+            <p className="ending-finished">{ending?.summary || narrative}</p>
+          ) : (
+            <>
+              {cards.length ? (
+                <div className="intervention-grid grid-cols-1 md:grid-cols-3 items-stretch">
+                  {cards.map((card, index) => (
+                    <button className="intervention-card h-full flex flex-col justify-start items-start text-left" type="button" key={card.id} onClick={() => takeTurn(`${card.title}: ${card.description}`)} disabled={generating}>
+                      <span>{t("game.choiceLabel", { n: String(index + 1).padStart(2, "0") })}</span>
+                      <b className="min-h-[3.2rem]">{card.title}</b>
+                      <p>{card.description}</p>
+                      <small className={`risk-tag risk-${card.risk ?? "medium"}`}>{t(`game.risk.${card.risk ?? "medium"}`)}</small>
+                    </button>
+                  ))}
+                </div>
+              ) : <p className="hint">{t("game.freeActionHint")}</p>}
+              {generating && <div className="turn-loading" role="status"><span className="spin" /> {t("game.simulating")}</div>}
+              <div className="free-action">
+                <textarea
+                  value={freeAction}
+                  onChange={(event) => setFreeAction(event.target.value)}
+                  placeholder={t("game.actionPlaceholder")}
+                  rows={3}
+                />
+                <button className="btn p" type="button" onClick={() => takeTurn(freeAction)} disabled={generating || !freeAction.trim()}>
+                  {generating ? t("game.generating") : t("game.execute")}
                 </button>
-              ))}
-            </div>
-          ) : <p className="hint">{t("game.freeActionHint")}</p>}
-          {generating && <div className="turn-loading" role="status"><span className="spin" /> {t("game.simulating")}</div>}
-          <div className="free-action">
-            <textarea
-              value={freeAction}
-              onChange={(event) => setFreeAction(event.target.value)}
-              placeholder={t("game.actionPlaceholder")}
-              rows={3}
-            />
-            <button className="btn p" type="button" onClick={() => takeTurn(freeAction)} disabled={generating || !freeAction.trim()}>
-              {generating ? t("game.generating") : t("game.execute")}
-            </button>
-          </div>
-          {activeNode && (
-            <button className="btn ending-finalize" type="button" onClick={() => void finalizeBranch()} disabled={generating || finalizing}>
-              {finalizing ? t("game.finalizing") : t("game.finalize")}
-            </button>
+              </div>
+              {activeNode && (
+                <button className="btn ending-finalize" type="button" onClick={() => void finalizeBranch()} disabled={generating || finalizing}>
+                  {finalizing ? t("game.finalizing") : t("game.finalize")}
+                </button>
+              )}
+            </>
           )}
           {error && <div className="err">{error}</div>}
         </section>
@@ -482,27 +600,38 @@ export default function PlayWorldPage() {
         <h2>{t("game.timeline")}</h2>
         <div className="timeline-track">
           <span className="timeline-line" aria-hidden="true" />
-          <button
-            type="button"
-            className={`timeline-node root-node${activeNodeId === null || activeNode?.turn_number === 1 ? " active" : ""}`}
-            onClick={() => forkNode(displayNodes.find((node) => node.turn_number === 1 && node.parent_id === null)?.id ?? "")}
-          >
-            <span className="timeline-dot" aria-hidden="true" />
-            <span>{t("game.rootTag")}</span>
-            <b>{displayWorld?.title ?? world.title}</b>
-          </button>
+          {rootNode && (
+            <div className="timeline-entry">
+              <button
+                type="button"
+                className={`timeline-node root-node${activeNodeId === rootNode.id ? " active" : ""}`}
+                onClick={() => selectNode(rootNode.id)}
+              >
+                <span className="timeline-dot" aria-hidden="true" />
+                <span>{t("game.rootTag")}</span>
+                <b>{displayWorld?.title ?? world.title}</b>
+              </button>
+              <button className="timeline-fork" type="button" onClick={() => void forkAtNode(rootNode.id)} disabled={!!forkingNodeId}>
+                {forkingNodeId === rootNode.id ? t("game.forking") : t("game.forkFromPoint")}
+              </button>
+            </div>
+          )}
           {displayNodes.filter((node) => node.parent_id !== null && node.turn_number > 1).map((node) => (
-            <button
-              type="button"
-              key={node.id}
-              className={`timeline-node turn-${node.turn_number}${activeNodeId === node.id ? " active" : ""}`}
-              onClick={() => forkNode(node.id)}
-              title={node.narrative ?? node.action_taken ?? t("game.turnLabel", { n: node.turn_number })}
-            >
-              <span className="timeline-dot" aria-hidden="true" />
-              <span>{t("game.turnLabel", { n: node.turn_number })}{node.is_completed ? ` · ${t("game.endingStatus")}` : node.is_paradox ? ` · ${t("game.paradox")}` : ""}</span>
-              <b className="break-words line-clamp-2">{shortTimelineTitle(node) || t("game.newTurn")}</b>
-            </button>
+            <div className="timeline-entry" key={node.id}>
+              <button
+                type="button"
+                className={`timeline-node turn-${node.turn_number}${activeNodeId === node.id ? " active" : ""}`}
+                onClick={() => selectNode(node.id)}
+                title={node.narrative ?? node.action_taken ?? t("game.turnLabel", { n: node.turn_number })}
+              >
+                <span className="timeline-dot" aria-hidden="true" />
+                <span>{t("game.turnLabel", { n: node.turn_number })}{node.is_completed ? ` · ${t("game.endingStatus")}` : node.is_paradox ? ` · ${t("game.paradox")}` : ""}</span>
+                <b className="break-words line-clamp-2">{shortTimelineTitle(node) || t("game.newTurn")}</b>
+              </button>
+              <button className="timeline-fork" type="button" onClick={() => void forkAtNode(node.id)} disabled={!!forkingNodeId}>
+                {forkingNodeId === node.id ? t("game.forking") : t("game.forkFromPoint")}
+              </button>
+            </div>
           ))}
         </div>
         {!nodes.length && <p className="hint">{t("game.noBranches")}</p>}
@@ -510,7 +639,11 @@ export default function PlayWorldPage() {
       {showEnding && endingCard && (
         <div className="ending-overlay" role="dialog" aria-modal="true" aria-label={t("ending.overlayLabel")}>
           <button className="ending-close" type="button" onClick={() => setShowEnding(false)} aria-label={t("ending.closeLabel")}>×</button>
-          <EndingCard card={endingCard} />
+          <EndingCard
+            card={endingCard}
+            onFork={activeNode ? () => void forkAtNode(activeNode.id) : undefined}
+            forking={activeNode ? forkingNodeId === activeNode.id : false}
+          />
         </div>
       )}
     </div>

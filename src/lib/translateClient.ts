@@ -82,7 +82,7 @@ function writeCache(key: string, source: string, translated: string): void {
 }
 
 function isNonTextKey(key: string): boolean {
-  return /^(id|language|category|tone|tones|mode|type|key|slug)$/i.test(key) || /_id$/i.test(key);
+  return /^(id|language|category|tone|tones|mode|type|key|slug|risk|rarity|metric|boundary|value|collapse_reason|fork_count|fork_source)$/i.test(key) || /_id$/i.test(key);
 }
 
 function collectStrings(value: unknown, output: string[], skip = false): void {
