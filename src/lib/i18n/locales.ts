@@ -1,6 +1,7 @@
 export const LOCALES = ["en", "vi", "zh", "ja", "ko"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_UI_LOCALE: Locale = "vi";
 export const isLocale = (x: unknown): x is Locale => typeof x === "string" && (LOCALES as readonly string[]).includes(x);
 
 /** Native names, shown in the language selector. Never translated. */

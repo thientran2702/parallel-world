@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { LOCALES, LOCALE_NAMES, isLocale } from "@/lib/i18n/locales";
 import { I18nProvider, useI18n } from "./I18n";
+import { LanguageWelcomeModal } from "./LanguageWelcomeModal";
 import { ToastProvider } from "./Toast";
 
 const NAV = [["/explore", "nav.explore"], ["/create", "nav.create"], ["/mine", "nav.mine"], ["/events", "nav.events"], ["/community", "nav.community"], ["/profile", "nav.profile"]] as const;
@@ -29,4 +30,4 @@ function Frame({ children }: { children: ReactNode }) {
     </ToastProvider>
   );
 }
-export const Shell = ({ children }: { children: ReactNode }) => <I18nProvider><Frame>{children}</Frame></I18nProvider>;
+export const Shell = ({ children }: { children: ReactNode }) => <I18nProvider><Frame>{children}</Frame><LanguageWelcomeModal /></I18nProvider>;
