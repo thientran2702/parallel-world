@@ -18,7 +18,7 @@ function worldArtwork(w: World) {
   return "/worlds/neon-city.webp";
 }
 
-export function WorldCard({ w }: { w: World }) {
+export function WorldCard({ w, play = false }: { w: World; play?: boolean }) {
   const { t, num, locale } = useI18n();
   let cardName = w.name;
   let cardDescription = w.description;
@@ -40,22 +40,24 @@ export function WorldCard({ w }: { w: World }) {
     cardDescription = localized.description;
   }
   return (
-    <article className="card">
-      <div className="cov" style={coverStyle(w.hue)}>
-        <b>{cardName}</b>
+    <article className={`card${play ? " home-world-card" : ""}`}>
+      <div className="cov contextual-cover" style={coverStyle(w.hue)}>
+        <img className="contextual-cover-image" src={worldArtwork(w)} alt="" loading="lazy" />
+        <span className="contextual-cover-shade" />
+        <div className="contextual-cover-content"><b>{cardName}</b></div>
       </div>
       <div className="cb">
         <div className="meta"><span className="tag">{t(`category.${w.category}`)}</span>{w.source.mode === "demo" && <span className="tag">{t("common.demoTag")}</span>}</div>
         <p lang={locale}>{cardDescription}</p>
         <div className="meta"><span>{t("common.explorers", { n: num(w.explorers) })}</span><span>{t("common.forks", { n: num(w.forks) })}</span></div>
-        <Link className="btn p" href={`/w/${w.id}`} style={{ textAlign: "center" }}>{t("common.explore")}</Link>
+        <Link className="btn p" href={play ? `/play/${w.id}` : `/w/${w.id}`} style={{ textAlign: "center" }}>{play ? t("home.openGame") : t("common.explore")}</Link>
       </div>
     </article>
   );
 }
 
-export function WorldGrid({ worlds, empty }: { worlds: World[]; empty?: ReactNode }) {
+export function WorldGrid({ worlds, empty, play = false, className = "" }: { worlds: World[]; empty?: ReactNode; play?: boolean; className?: string }) {
   const { t } = useI18n();
   if (!worlds.length) return <Empty>{empty ?? t("common.noMatch")}</Empty>;
-  return <div className="grid">{worlds.map((w) => <WorldCard key={w.id} w={w} />)}</div>;
+  return <div className={`grid ${className}`.trim()}>{worlds.map((w) => <WorldCard key={w.id} w={w} play={play} />)}</div>;
 }
